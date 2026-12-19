@@ -1,0 +1,481 @@
+═══ PUBLIC: START ═══
+
+WELCOME
+  👋┃welcome
+  🛡️┃verification
+  📜┃rules
+  🧭┃server-guide
+  🎭┃get-roles
+  ❓┃faq
+  🪪┃member-guide
+
+ANNOUNCEMENTS
+  📢┃announcements
+  📅┃class-schedule
+  📰┃ielts-news
+  🆕┃new-resources
+  🎉┃events-and-contests
+  🛠️┃server-updates
+  🗳️┃polls
+
+SERVER INFO
+  👥┃staff-list
+  👨‍🏫┃teacher-profiles
+  🗺️┃server-roadmap
+  📖┃changelog
+  🤖┃bots-guide
+  📈┃leveling-guide
+  💎┃boosters
+  🔗┃invite-friends
+  🤝┃partners
+
+═══ PUBLIC: COMMUNITY ═══
+
+COMMUNITY
+  💬┃general
+  🙋┃introductions
+  🏆┃wins-and-results
+  🎯┃daily-goals
+  🔥┃motivation
+  😊┃good-vibes
+  🌍┃culture-exchange
+  📷┃photos
+  😂┃memes
+  🎵┃music-and-lofi
+  🎲┃off-topic
+  🤖┃bot-commands
+  🗂️┃community-questions
+
+LOUNGES
+  🔊┃Main Lounge
+  🔊┃Chill Lounge
+  🔊┃Music Lounge
+  🔊┃Night Owls
+  🔊┃Early Birds
+  🔊┃Meet New People
+  🔊┃Private Room 1
+  🔊┃Private Room 2
+  …up to Private Room 10
+  💤┃AFK
+
+STUDENT SHOWCASE
+  🌟┃success-stories
+  💬┃testimonials
+  📊┃score-announcements
+  🏅┃student-of-the-week
+  🎓┃graduates
+  🗂️┃share-your-journey
+
+═══ PUBLIC: IELTS KNOWLEDGE ═══
+
+IELTS HUB
+  📘┃ielts-basics
+  📊┃band-descriptors
+  🧮┃band-score-calculator
+  ✅┃official-resources
+  📚┃recommended-books
+  🆓┃free-materials
+  🗓️┃study-plans
+  🧾┃test-day-guide
+  ⚠️┃common-mistakes
+  🗂️┃strategy-and-tips
+
+TEST TYPES AND REGISTRATION
+  🎓┃academic-module
+  💼┃general-training-module
+  💻┃computer-delivered-ielts
+  🏠┃ielts-online
+  🛂┃ielts-ukvi
+  🧭┃life-skills
+  🏢┃test-centres
+  🗓️┃exam-dates
+  🧾┃results-and-trf
+  🔁┃remarking-and-retakes
+  🗂️┃registration-help
+
+LISTENING
+  🎧┃listening-lessons
+  🎧┃section-1-forms
+  🎧┃section-2-maps
+  🎧┃section-3-discussions
+  🎧┃section-4-lectures
+  💡┃listening-tips
+  🎧┃daily-listening
+  🎬┃accents-practice
+  🗂️┃listening-help
+  🔊┃Listening Practice Room
+  🔊┃Listening Group 1
+  🔊┃Listening Group 2
+
+READING
+  📖┃reading-lessons
+  🧩┃question-types
+  📖┃true-false-not-given
+  📖┃matching-headings
+  📖┃summary-completion
+  ⏱️┃speed-reading
+  📖┃daily-passage
+  💡┃reading-tips
+  🗂️┃reading-help
+  🔊┃Reading Practice Room
+
+WRITING
+  ✍️┃writing-lessons
+  📈┃task-1-academic
+  📊┃charts-and-graphs
+  🗺️┃maps-and-processes
+  ✉️┃task-1-general
+  📝┃task-2-essays
+  🧠┃essay-ideas
+  🧱┃essay-structure
+  ⭐┃model-answers
+  💭┃daily-writing-prompt
+  🔗┃linking-words
+  🗂️┃writing-feedback
+  🗂️┃peer-review
+  🔊┃Writing Sprint
+  🔊┃Writing Room 1
+  🔊┃Writing Room 2
+
+SPEAKING
+  🎤┃speaking-lessons
+  🎤┃part-1-questions
+  🗒️┃part-2-cue-cards
+  💬┃part-3-discussion
+  🃏┃cue-card-of-the-day
+  🧠┃fluency-and-coherence
+  🔤┃lexical-resource
+  🗣️┃pronunciation-practice
+  🤝┃speaking-partner-finder
+  🗂️┃speaking-feedback
+  🔊┃Speaking Room 1
+  🔊┃Speaking Room 2
+  …up to Speaking Room 15
+  🔊┃Mock Interview Room 1
+  🔊┃Mock Interview Room 2
+  🔊┃Mock Interview Room 3
+
+CAMBRIDGE PRACTICE
+  📚┃cambridge-guide
+  🗂️┃cambridge-tests
+  🔑┃answer-keys
+  📝┃test-discussion
+  🗂️┃cambridge-help
+  📊┃test-scores
+
+DAILY PRACTICE
+  ☀️┃daily-practice-hub
+  🎧┃daily-listening-task
+  📖┃daily-reading-task
+  ✍️┃daily-writing-task
+  🎤┃daily-speaking-task
+  🔤┃daily-vocabulary
+  🔥┃streaks
+  🗂️┃daily-answers
+
+═══ PUBLIC: ENGLISH SKILLS ═══
+
+VOCABULARY
+  🔤┃word-of-the-day
+  🎓┃academic-vocabulary
+  🔗┃collocations
+  🧠┃idioms
+  🔁┃paraphrasing-practice
+  🧬┃word-families
+  🗂️┃topic-vocabulary
+  🃏┃flashcards
+  ❓┃vocabulary-quizzes
+
+GRAMMAR
+  🧱┃grammar-lessons
+  ⏳┃tenses
+  🔗┃complex-sentences
+  ✏️┃spelling-and-punctuation
+  🧩┃sentence-structure
+  🧪┃grammar-quizzes
+  🗂️┃grammar-help
+
+ENGLISH LEARNING
+  ☀️┃english-daily
+  🌱┃beginner-corner
+  🌿┃intermediate-corner
+  🌳┃advanced-corner
+  🗣️┃pronunciation
+  🧠┃phrasal-verbs
+  🎬┃podcasts-and-shows
+  📕┃reading-club
+  🖊️┃writing-corner
+  🔁┃translation-help
+  🗂️┃language-exchange
+  🔊┃Conversation · Beginner
+  🔊┃Conversation · Intermediate
+  🔊┃Conversation · Advanced
+  🔊┃Pronunciation Clinic
+  🔊┃Language Exchange
+
+═══ PUBLIC: LEARNING ═══
+
+CLASSROOMS
+  📅┃class-timetable
+  🎙️┃main-classroom
+  🎙️┃weekly-masterclass
+  🎙️┃guest-lecture
+  🔊┃Classroom · Band 5-6
+  🔊┃Classroom · Band 6-7
+  🔊┃Classroom · Band 7+
+  🔊┃Classroom · Listening
+  🔊┃Classroom · Reading
+  🔊┃Classroom · Writing
+  🔊┃Classroom · Speaking
+  🔊┃Office Hours
+  📓┃class-notes
+  🎥┃recordings
+  📥┃homework-submissions
+  ✅┃homework-results
+  🗂️┃doubt-clearing
+
+MOCK TESTS
+  📅┃mock-test-schedule
+  📋┃mock-test-instructions
+  📎┃mock-test-resources
+  📝┃mock-test-registration
+  📈┃band-score-tracker
+  🗂️┃mock-test-results
+  🗂️┃mock-test-feedback
+  🔊┃Speaking Test Waiting Room
+  🔊┃Speaking Test Room 1
+  🔊┃Speaking Test Room 2
+  🔊┃Speaking Test Room 3
+
+PROGRESS AND TRACKING
+  📓┃study-log
+  🎯┃band-goals
+  📈┃progress-reports
+  🔥┃study-streaks
+  🏁┃weekly-review
+  🗂️┃my-study-journey
+
+RESOURCE LIBRARY
+  📄┃pdf-library
+  🎧┃audio-library
+  🎥┃video-library
+  🖼️┃infographics
+  🧰┃templates
+  🔗┃useful-links
+  🛠️┃tools-and-websites
+  📱┃recommended-apps
+
+STUDY ROOMS
+  💬┃study-chat
+  ⏱️┃pomodoro-timer
+  🔊┃Quiet Study 1
+  🔊┃Quiet Study 2
+  …up to Quiet Study 10
+  🔊┃Pomodoro Focus
+  🔊┃Study With Me
+  🔊┃Group Study 1
+  🔊┃Group Study 2
+  🔊┃Group Study 3
+  🔊┃Exam Season Room
+
+STUDY GROUPS
+  💬┃band-5-group
+  🔊┃Band 5 Voice
+  💬┃band-6-group
+  🔊┃Band 6 Voice
+  💬┃band-7-group
+  🔊┃Band 7 Voice
+  💬┃band-8-group
+  🔊┃Band 8 Voice
+  🗂️┃test-date-groups
+  🗂️┃regional-groups
+  🗂️┃study-buddy-finder
+
+AFTER IELTS
+  ✈️┃study-abroad
+  🏛️┃universities-and-requirements
+  🎓┃scholarships
+  🛂┃visa-and-immigration
+  💼┃career-english
+  📄┃sop-and-resume-help
+  🎙️┃interview-preparation
+  🔄┃other-tests
+  🗂️┃ask-the-experts
+
+═══ PUBLIC: ENGAGEMENT ═══
+
+EVENTS AND CHALLENGES
+  🎙️┃events-stage
+  🎙️┃weekly-speaking-club
+  🎙️┃ama-sessions
+  🔊┃Debate Night
+  🔊┃Game Night
+  🏁┃weekly-challenge
+  🥇┃leaderboard
+  🎮┃english-games
+  🎁┃giveaways
+  🎟️┃event-calendar
+  🗂️┃event-suggestions
+
+LEVELS AND REWARDS
+  📈┃rank-guide
+  🏅┃level-ups
+  🎖️┃badges-and-achievements
+  🛒┃rewards-shop
+  🥇┃top-contributors
+
+SUPPORT
+  🎫┃help-desk
+  🆘┃technical-support
+  💡┃suggestions
+  🚩┃report-issue
+  🧑‍⚖️┃ban-appeals
+  🤝┃partnerships
+  🗂️┃feedback
+
+JOIN THE TEAM
+  📋┃open-positions
+  👨‍🏫┃teacher-applications
+  🙌┃helper-applications
+  🛡️┃moderator-applications
+  ✍️┃content-creator-applications
+  🎨┃designer-applications
+  🤝┃volunteer-programme
+  ❓┃application-faq
+
+PREMIUM
+  💎┃premium-lounge
+  📢┃premium-announcements
+  🗂️┃premium-writing-review
+  🗂️┃premium-speaking-review
+  🔊┃Premium Classroom
+  🔊┃Premium Speaking Sessions
+  🔊┃Premium Study Room
+
+═══ PRIVATE: TEACHERS AND TEAMS ═══
+
+TEACHERS (private)
+  🍎┃teacher-lounge
+  📢┃teacher-announcements
+  🧰┃teaching-resources
+  🗓️┃schedule-coordination
+  📋┃class-planning
+  ✅┃assignment-reviews
+  📊┃student-progress
+  🧪┃mock-test-marking
+  🗂️┃lesson-planning
+  🗂️┃teaching-feedback
+  🔊┃Teacher Meeting
+  🔊┃Teacher Lounge Voice
+
+HELPERS AND MENTORS (private)
+  🙌┃helper-lounge
+  📢┃helper-announcements
+  📘┃helper-guide
+  🆘┃help-queue
+  🗂️┃helper-reports
+  🔊┃Helper Meeting
+
+CONTENT TEAM (private)
+  ✍️┃content-chat
+  📝┃content-calendar
+  📄┃drafts-and-reviews
+  🎨┃design-requests
+  🎥┃video-and-audio
+  ✅┃approved-content
+  🔊┃Content Meeting
+
+EVENTS TEAM (private)
+  🎉┃events-planning
+  📅┃events-calendar
+  🏆┃prizes-and-rewards
+  🎙️┃host-briefing
+  🔊┃Events Meeting
+
+MARKETING AND GROWTH (private)
+  📣┃marketing-chat
+  📈┃growth-ideas
+  🔗┃invite-tracking
+  📊┃analytics
+  📱┃social-media-posts
+  🤝┃partnership-outreach
+  🔊┃Marketing Meeting
+
+═══ PRIVATE: MODERATION AND ADMINISTRATION ═══
+
+MODERATION (private)
+  🛡️┃mod-chat
+  📢┃mod-announcements
+  🚩┃reports
+  ⚖️┃appeals
+  🧑‍⚖️┃punishment-discussion
+  👀┃watchlist
+  📘┃mod-guide
+  🎓┃staff-training
+  🗂️┃mod-cases
+  🔊┃Mod Voice
+  🔊┃Mod Meeting
+
+ADMINISTRATION (private)
+  🔒┃admin-chat
+  📢┃staff-announcements
+  📋┃staff-tasks
+  🗳️┃staff-polls
+  👥┃staff-hiring
+  📝┃staff-reviews
+  💰┃finance-and-budget
+  📜┃policies
+  🔊┃Admin Meeting
+  🔊┃Staff Meeting
+
+DEVELOPMENT (private)
+  💻┃dev-chat
+  🤖┃bot-setup
+  🧪┃bot-testing
+  🐞┃bug-reports
+  🛠️┃server-changes
+  🔑┃integrations
+  🔊┃Dev Voice
+
+TICKETS (hidden, bot-created)
+  🎫┃ticket-transcripts
+  🎫┃open-tickets
+  🎫┃closed-tickets
+
+═══ PRIVATE: LOGS ═══
+
+LOGS (private, bot only)
+  📜┃mod-log
+  🔨┃ban-log
+  👢┃kick-log
+  ⚠️┃warn-log
+  🔇┃mute-log
+  ⏱️┃timeout-log
+  🤖┃automod-log
+  ✏️┃message-edit-log
+  🗑️┃message-delete-log
+  📥┃member-join-log
+  📤┃member-leave-log
+  🏷️┃nickname-log
+  🎭┃role-log
+  🧱┃channel-log
+  ⚙️┃server-log
+  🔊┃voice-log
+  🔗┃invite-log
+  🛡️┃verification-log
+  🎫┃ticket-log
+  🤖┃bot-command-log
+  💎┃boost-log
+  📈┃level-log
+  📥┃homework-log
+  🧪┃mock-test-log
+  📅┃attendance-log
+  🔍┃audit-log
+
+ARCHIVE (hidden, read-only)
+  🗃️┃old-announcements
+  🗃️┃old-events
+  🗃️┃old-recordings
+  🗃️┃past-mock-tests
+  🗃️┃old-classes
+  🗃️┃old-applications
