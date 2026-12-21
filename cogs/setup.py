@@ -65,6 +65,13 @@ class Setup(commands.Cog):
                                                 view=Confirm(interaction.user.id, self._run_roles))
 
     async def _run_roles(self, interaction: discord.Interaction) -> None:
+        self.bot.quiet_logs = True  # keep the event logs from flooding while we build
+        try:
+            await self._run_roles_inner(interaction)
+        finally:
+            self.bot.quiet_logs = False
+
+    async def _run_roles_inner(self, interaction: discord.Interaction) -> None:
         guild = interaction.guild
         self.running.add(guild.id)
         specs = R.all_specs()
@@ -173,6 +180,13 @@ class Setup(commands.Cog):
                                                 view=Confirm(interaction.user.id, self._run_channels))
 
     async def _run_channels(self, interaction: discord.Interaction) -> None:
+        self.bot.quiet_logs = True  # keep the event logs from flooding while we build
+        try:
+            await self._run_channels_inner(interaction)
+        finally:
+            self.bot.quiet_logs = False
+
+    async def _run_channels_inner(self, interaction: discord.Interaction) -> None:
         guild = interaction.guild
         self.running.add(guild.id)
         cats = L.parse()

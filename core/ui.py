@@ -54,6 +54,7 @@ class VerifyView(discord.ui.View):
             return await interaction.response.send_message(
                 "⚠️ I can't change your roles. Ask an administrator to move my role above Member, "
                 "Newcomer and Unverified.", ephemeral=True)
+        interaction.client.dispatch("member_verified", member)  # picked up by the verification log
         await interaction.response.send_message(
             "✅ **You're verified!** Welcome aboard. The whole server is now unlocked.", ephemeral=True)
 

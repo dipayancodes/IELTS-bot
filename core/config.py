@@ -1,0 +1,17 @@
+"""Runtime settings, read from .env (all optional)."""
+import os
+from datetime import timezone
+from zoneinfo import ZoneInfo
+
+from dotenv import load_dotenv
+
+load_dotenv()
+
+TZ_NAME = os.getenv("TZ_NAME", "Asia/Kolkata")
+try:
+    TZ = ZoneInfo(TZ_NAME)
+except Exception:  # unknown zone or tzdata missing
+    TZ = timezone.utc
+
+DAILY_HOUR = int(os.getenv("DAILY_HOUR", "8"))          # local hour for the daily practice posts
+MESSAGE_CONTENT = os.getenv("MESSAGE_CONTENT", "0") == "1"  # privileged intent: log/filter message text

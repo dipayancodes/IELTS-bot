@@ -1,15 +1,6 @@
 # IELTS Bot (Python)
 
-discord.py 2.x · slash commands · cogs.
-
-## Commands
-| Command | What it does | Who |
-|---|---|---|
-| `/ping` | Latency check | everyone |
-| `/rolesetup` | Creates/updates all roles (data in `core/roles.py`) with strict permissions | administrators |
-| `/channelsetup` | Builds all categories, text/voice/stage/forum channels (from `data/channels.txt`) with strict permissions, posts the verification button | administrators |
-
-Run **/rolesetup first**, then **/channelsetup**. Both are safe to re-run: existing items are kept and their permissions refreshed; nothing is deleted.
+discord.py 2.x · slash commands · cogs · SQLite (`data/bot.db`, created automatically).
 
 ## Run
 ```
@@ -19,10 +10,47 @@ pip install -r requirements.txt
 copy .env.example .env     # put your token in .env
 python bot.py
 ```
-Invite with scopes `bot` + `applications.commands` and the **Administrator** permission (needed so I can grant permissions in channel overwrites). Put my role at the top of the role list.
+Invite with scopes `bot` + `applications.commands` and the **Administrator** permission. Put the bot's role **at the top** of the role list.
+In the Developer Portal → Bot → turn on **Server Members Intent** (welcome messages, member logs).
+Keep the bot running 24/7 (a small VPS or similar) for the automation to work.
+
+## One-time setup (admins)
+1. `/rolesetup` then `/channelsetup`: build roles and channels (safe to re-run).
+2. `/verifypanel`, `/rolespanel`, `/rulespanel`, `/serverguidepanel`, `/membersguidepanel`, `/faqpanel`: post the information panels.
+3. **`/automate`**: switches on daily practice, live leaderboard, live timetable, ticket panel, application panels and score-claim info in one go.
+
+## What runs by itself after that
+| Feature | How |
+|---|---|
+| Welcome message | on every new member |
+| XP + rank roles | 15-25 XP per message (1/min), 5 XP/min studying with others in voice; Newcomer → Distinguished Scholar; level-up posts |
+| Live leaderboard | refreshes every 10 min |
+| Daily practice | at `DAILY_HOUR` (default 08:00 in `TZ_NAME`): writing prompt, cue card, word of the day, listening and reading tip, hub post pinging *Daily Practice*, answer threads |
+| Streaks | 🔥 button on the daily hub post, +25 XP |
+| Class reminders | 30 min before and at start, pings *Class Alerts / Mock Tests / Events* |
+| Live timetable | next 14 days, refreshes after every change |
+| Server logs | joins, leaves, bans, roles, nicknames, channels, deletes, edits, voice, invites, boosts, commands, verification |
+| Anti-spam | flooding, mass mentions (and invite links if `MESSAGE_CONTENT=1`) → delete + 10 min timeout + case |
+| Tickets | private threads in help-desk, claim/close buttons, transcript saved |
+
+## Commands
+| Command | Who |
+|---|---|
+| `/ping` `/rank` `/leaderboard` `/streak` `/streaks` | everyone |
+| `/homework` | everyone: opens a form; teachers press **Mark**, the student gets band + feedback |
+| `/scoreclaim` | everyone: share a result with proof; staff approve → Achiever role + announcement |
+| `/class schedule` `/class list` `/class cancel` | teachers & event staff (list: everyone) |
+| `/warn` `/timeout` `/untimeout` `/kick` `/ban` `/unban` `/warnings` `/purge` `/slowmode` | moderators |
+| `/clearwarnings` `/givexp` | administrators |
+| `/automate` `/dailysetup` `/dailyoff` `/dailynow` `/timetablesetup` `/ticketpanel` `/applypanel` `/welcometest` | administrators |
+| `/rolesetup` `/channelsetup` `/fetch` `/verifypanel` `/*panel` | administrators |
+
+Staff applications (teacher, helper, moderator, content creator, designer) → form → review in **staff-hiring** → Accept gives the role.
+
+## `.env`
+`DISCORD_TOKEN` (required) · `GUILD_ID` (instant command updates) · `TZ_NAME` (default `Asia/Kolkata`) · `DAILY_HOUR` (default `8`) · `MESSAGE_CONTENT=1` (optional, also switch on **Message Content Intent**).
 
 ## Customising
-- `data/channels.txt` – edit the layout (same format as before).
-- `core/access.py` – who sees / writes where (`POLICIES`).
-- `core/roles.py` – role names, colours, permissions. `DIVIDERS = False` removes the `━━ STAFF ━━` separator roles.
-- `core/layout.py` – `KEEP_UPPER = {"IELTS"}` keeps the acronym capitalised in category names; `STAGE` lists the live Stage channels.
+- `core/bank.py`: add prompts, cue cards, words and tips; they rotate automatically.
+- `core/content.py`: panel texts. `core/access.py`: who sees/writes where. `core/roles.py`: roles. `data/channels.txt`: layout.
+- `core/perms.py`: which roles count as teachers / moderators / hiring staff.

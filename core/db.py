@@ -1,0 +1,69 @@
+"""Tiny async SQLite wrapper. One file (data/bot.db), created automatically."""
+from __future__ import annotations
+
+from pathlib import Path
+
+import aiosqlite
+
+PATH = Path(__file__).resolve().parent.parent / "data" / "bot.db"
+
+SCHEMA = """
+CREATE TABLE IF NOT EXISTS kv(guild_id INTEGER, k TEXT, v TEXT, PRIMARY KEY(guild_id,k));
+CREATE TABLE IF NOT EXISTS xp(guild_id INTEGER, user_id INTEGER, xp INTEGER DEFAULT 0, msgs INTEGER DEFAULT 0,
+  voice_secs INTEGER DEFAULT 0, PRIMARY KEY(guild_id,user_id));
+CREATE TABLE IF NOT EXISTS cases(id INTEGER PRIMARY KEY AUTOINCREMENT, guild_id INTEGER, user_id INTEGER,
+  mod_id INTEGER, action TEXT, reason TEXT, created INTEGER, duration INTEGER, active INTEGER DEFAULT 1);
+CREATE TABLE IF NOT EXISTS classes(id INTEGER PRIMARY KEY AUTOINCREMENT, guild_id INTEGER, kind TEXT, title TEXT,
+  teacher_id INTEGER, channel_id INTEGER, start_ts INTEGER, duration INTEGER, description TEXT, event_id INTEGER,
+  n30 INTEGER DEFAULT 0, n0 INTEGER DEFAULT 0, cancelled INTEGER DEFAULT 0);
+CREATE TABLE IF NOT EXISTS streaks(guild_id INTEGER, user_id INTEGER, last_day TEXT, current INTEGER DEFAULT 0,
+  best INTEGER DEFAULT 0, total INTEGER DEFAULT 0, PRIMARY KEY(guild_id,user_id));
+CREATE TABLE IF NOT EXISTS homework(id INTEGER PRIMARY KEY AUTOINCREMENT, guild_id INTEGER, user_id INTEGER,
+  task TEXT, msg_id INTEGER, status TEXT DEFAULT 'pending', band TEXT, marker_id INTEGER, created INTEGER);
+CREATE TABLE IF NOT EXISTS tickets(id INTEGER PRIMARY KEY AUTOINCREMENT, guild_id INTEGER, user_id INTEGER,
+  thread_id INTEGER, subject TEXT, status TEXT DEFAULT 'open', claimed_by INTEGER, created INTEGER, closed INTEGER,
+  closed_by INTEGER);
+CREATE TABLE IF NOT EXISTS applications(id INTEGER PRIMARY KEY AUTOINCREMENT, guild_id INTEGER, user_id INTEGER,
+  position TEXT, msg_id INTEGER, status TEXT DEFAULT 'pending', decided_by INTEGER, created INTEGER);
+CREATE TABLE IF NOT EXISTS scoreclaims(id INTEGER PRIMARY KEY AUTOINCREMENT, guild_id INTEGER, user_id INTEGER,
+  overall REAL, msg_id INTEGER, status TEXT DEFAULT 'pending', decided_by INTEGER, created INTEGER);
+"""
+
+
+class DB:
+    def __init__(self, path: Path = PATH) -> None:
+        self.path = Path(path)
+        self.conn: aiosqlite.Connection | None = None
+
+    async def connect(self) -> None:
+        self.path.parent.mkdir(parents=True, exist_ok=True)
+        self.conn = await aiosqlite.connect(self.path)
+        self.conn.row_factory = aiosqlite.Row
+        await self.conn.execute("PRAGMA journal_mode=WAL")
+        await self.conn.executescript(SCHEMA)
+        await self.conn.commit()
+
+    async def close(self) -> None:
+        if self.conn:
+            await self.conn.close()
+
+    async def run(self, sql: str, *args) -> int:
+        cur = await self.conn.execute(sql, args)
+        await self.conn.commit()
+        return cur.lastrowid
+
+    async def one(self, sql: str, *args):
+        async with self.conn.execute(sql, args) as cur:
+            return await cur.fetchone()
+
+    async def all(self, sql: str, *args):
+        async with self.conn.execute(sql, args) as cur:
+            return await cur.fetchall()
+
+    async def get(self, guild_id: int, key: str, default: str | None = None) -> str | None:
+        row = await self.one("SELECT v FROM kv WHERE guild_id=? AND k=?", guild_id, key)
+        return row["v"] if row else default
+
+    async def put(self, guild_id: int, key: str, value: str) -> None:
+        await self.run("INSERT INTO kv(guild_id,k,v) VALUES(?,?,?) "
+                       "ON CONFLICT(guild_id,k) DO UPDATE SET v=excluded.v", guild_id, key, value)

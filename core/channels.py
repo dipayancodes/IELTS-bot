@@ -27,3 +27,24 @@ class make_mention:
             self.missing.add(key)
             return f"**#{key}**"
         return c.mention
+
+
+def find(guild: discord.Guild, key: str):
+    """First channel whose name (after the ┃) matches `key`. Text channels win ties."""
+    for group in (guild.text_channels, guild.forums, guild.stage_channels, guild.voice_channels):
+        for c in group:
+            if L.slug(c.name.split(L.SEP, 1)[-1]) == key:
+                return c
+    return None
+
+
+async def post(guild: discord.Guild, key: str, **kwargs):
+    """Send to the channel called `key`, quietly (no pings unless allowed_mentions is given). Never raises."""
+    ch = find(guild, key)
+    if ch is None:
+        return None
+    kwargs.setdefault("allowed_mentions", discord.AllowedMentions.none())
+    try:
+        return await ch.send(**kwargs)
+    except (discord.HTTPException, AttributeError):
+        return None
