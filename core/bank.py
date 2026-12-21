@@ -195,3 +195,34 @@ TIPS_READING = [
 def pick(items: list, day: date | None = None, offset: int = 0):
     day = day or date.today()
     return items[(day.toordinal() + offset) % len(items)]
+
+
+# ---- weekly challenges (rotate by ISO week number) ---------------------------------------------------------
+WEEKLY = [
+    ("The 5-Minute Speaker", "Record yourself answering any Part 2 cue card for the full 2 minutes, then listen back once and note three things to improve. Share your best sentence in the thread.", "Do not stop to fix mistakes while speaking; fluency first, accuracy on the replay."),
+    ("Paraphrase Sprint", "Take 10 sentences from any news article and rewrite each one with different words and structure but the same meaning. Post your favourite pair.", "Change the word class too (noun to verb), not only synonyms."),
+    ("Timed Task 1", "Write one Task 1 report in exactly 20 minutes. Post the first two sentences (overview) only. Teachers may comment.", "The overview is the most scored sentence in Task 1: say what the main trend is, not the numbers."),
+    ("Listening Without Subtitles", "Watch or listen to 15 minutes of an English talk with no subtitles. Write down 10 words you were not sure of and what you think they mean.", "Guess from context first, then check. That is exactly what the test rewards."),
+    ("Linking Without Overdoing It", "Write a Task 2 body paragraph that uses only three linking words, and each one must be necessary. Post it and ask which links you could remove.", "Natural cohesion beats a list of 'moreover' and 'furthermore'."),
+    ("Skim and Scan", "Read a 700 word article. Spend 2 minutes skimming, then answer 5 questions you wrote yourself using scanning only. Post how long it took.", "Underline names, numbers and capital letters first; they are easiest to find again."),
+    ("Collocation Hunt", "Find 10 collocations (like 'raise awareness', 'heavy traffic') in anything you read this week. Use five of them in a short paragraph.", "Learn the whole phrase, never the single word."),
+    ("Part 3 Deep Dive", "Pick any Part 2 topic and answer three Part 3 style questions with a reason, an example and a comparison each. Share one answer in the thread.", "Part 3 is about opinions and society, not about you. Move from 'I' to 'people'."),
+    ("Fix Your Own Essay", "Reread an essay you wrote a month ago. Fix every mistake you can find and post the 'before and after' of one sentence.", "Look for repeated errors: articles, tenses, singular and plural."),
+    ("Spelling Check", "Write down the 10 words you most often misspell and write a sentence for each. Post the three hardest.", "Say the word syllable by syllable out loud, then write it."),
+    ("Map and Process Practice", "Describe a process or a map (any, from a book or the web) in 150 words using the passive voice at least four times.", "Use sequencing words only when the order really matters."),
+    ("Debate Night Prep", "Choose a controversial topic and write two short paragraphs: one for, one against. Then say which you actually believe and why.", "Being able to see both sides gives you much better Task 2 ideas."),
+    ("Shadowing", "Pick a 1 minute clip of a native speaker and repeat it at the same speed and rhythm, five times. Record the last try.", "Copy the stress and the melody, not only the words."),
+    ("True / False / Not Given", "Write four statements about a paragraph you read, one of them 'Not Given', and swap with a friend in the server to solve them.", "'Not Given' means the text never says it either way, so do not use your own knowledge."),
+    ("Describe a Chart in Speech", "Find a simple chart and describe it aloud for 1 minute as if it were a Part 2 answer. It trains vocabulary of change and comparison.", "Use approximate language: 'just under', 'roughly', 'a little over'."),
+    ("Idioms, Carefully", "Learn three natural idioms and use each once in a speaking answer. Remember: one or two natural ones beat many forced ones.", "Only use idioms you could use in a real conversation."),
+    ("The 3-Sentence Intro", "Write introductions for 5 different Task 2 questions, each in exactly three sentences: background, thesis, outline. Post your best.", "Do not copy the question; rephrase it with your own words."),
+    ("Silent Reading to Summary", "Read a 500 word text, close it, and write a 60 word summary from memory. Compare with the text.", "Summaries show whether you understood the idea or just the words."),
+    ("Pronunciation Pairs", "Practice five minimal pairs that confuse you (ship / sheep, light / right). Record yourself and listen for the difference.", "Exaggerate the difference at first, then bring it back to normal speed."),
+    ("Weekend Mock Mini", "Do one full section of a real practice test under exam conditions: no pausing, no dictionary. Post your raw score only.", "Review every mistake; the score matters less than the reason."),
+    ("Feedback Swap", "Swap one short piece of writing with another member and give two things done well and one thing to improve.", "Kind and specific feedback helps both of you."),
+    ("Vocabulary in Context", "Choose five words from the daily vocabulary posts this week and write a short story that uses all five.", "The silly stories are the ones you remember."),
+    ("Question Types Review", "List every question type in the Reading or Listening section and write one tip for each. Share your list with the server.", "Teaching is the fastest way to learn."),
+    ("Say It Another Way", "Answer five Part 1 questions twice: once short, once with a reason and a detail. Record the second answers.", "Aim for two or three sentences, not a single word and not a speech."),
+    ("Cause and Effect", "Write two paragraphs on the causes and effects of one global issue, each cause linked to an effect with a different structure.", "Vary 'because', 'leads to', 'as a result of', 'consequently'."),
+    ("Review Week", "Look back over your streak and notes. Write down your top three weaknesses and one concrete plan for each. Post your plan.", "A small plan you actually follow beats a big one you drop."),
+]

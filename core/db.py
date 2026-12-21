@@ -27,6 +27,19 @@ CREATE TABLE IF NOT EXISTS applications(id INTEGER PRIMARY KEY AUTOINCREMENT, gu
   position TEXT, msg_id INTEGER, status TEXT DEFAULT 'pending', decided_by INTEGER, created INTEGER);
 CREATE TABLE IF NOT EXISTS scoreclaims(id INTEGER PRIMARY KEY AUTOINCREMENT, guild_id INTEGER, user_id INTEGER,
   overall REAL, msg_id INTEGER, status TEXT DEFAULT 'pending', decided_by INTEGER, created INTEGER);
+CREATE TABLE IF NOT EXISTS giveaways(id INTEGER PRIMARY KEY AUTOINCREMENT, guild_id INTEGER, channel_id INTEGER,
+  msg_id INTEGER, prize TEXT, host_id INTEGER, winners INTEGER DEFAULT 1, end_ts INTEGER, min_level INTEGER DEFAULT 0,
+  status TEXT DEFAULT 'running', winner_ids TEXT DEFAULT '');
+CREATE TABLE IF NOT EXISTS giveaway_entries(giveaway_id INTEGER, user_id INTEGER, PRIMARY KEY(giveaway_id,user_id));
+CREATE TABLE IF NOT EXISTS suggestions(id INTEGER PRIMARY KEY AUTOINCREMENT, guild_id INTEGER, user_id INTEGER,
+  text TEXT, msg_id INTEGER, status TEXT DEFAULT 'open', note TEXT, created INTEGER);
+CREATE TABLE IF NOT EXISTS suggestion_votes(suggestion_id INTEGER, user_id INTEGER, vote INTEGER,
+  PRIMARY KEY(suggestion_id,user_id));
+CREATE TABLE IF NOT EXISTS buddies(guild_id INTEGER, user_id INTEGER, kind TEXT, target REAL, test_date TEXT,
+  availability TEXT, focus TEXT, about TEXT, msg_id INTEGER, created INTEGER, PRIMARY KEY(guild_id,user_id,kind));
+CREATE TABLE IF NOT EXISTS xp_week(guild_id INTEGER, user_id INTEGER, week TEXT, xp INTEGER DEFAULT 0,
+  PRIMARY KEY(guild_id,user_id,week));
+CREATE TABLE IF NOT EXISTS challenge_done(guild_id INTEGER, user_id INTEGER, week TEXT, PRIMARY KEY(guild_id,user_id,week));
 """
 
 

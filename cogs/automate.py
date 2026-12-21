@@ -31,6 +31,8 @@ class Automate(commands.Cog):
             *((f"Applications: {v['label']}", (lambda k=k: b.get_cog("Applications").post_panel(g, k)))
               for k, v in POSITIONS.items()),
             ("Score-claim info", lambda: b.get_cog("Scores").post_info(g)),
+            ("Band score calculator", lambda: b.get_cog("Band").post_panel(g)),
+            ("Weekly challenge + Student of the Week", lambda: b.get_cog("Weekly").enable(g)),
         ]
         lines = []
         for name, fn in steps:
@@ -44,7 +46,8 @@ class Automate(commands.Cog):
         e = discord.Embed(title="⚙️  Automation set up", color=0x57F287, description="\n".join(lines))
         e.add_field(name="Already running by themselves", inline=False,
                     value="XP & rank roles · event logs · moderation & anti-spam · welcome messages · "
-                          "class reminders (after you schedule a class with `/class schedule`)")
+                          "class reminders (after you schedule a class with `/class schedule`)\n"
+                          "Giveaways `/giveaway start` · polls `/poll` · ideas `/suggest` · partners `/buddy post` · tools `/band`")
         e.set_footer(text="Safe to run again: panels are replaced, not duplicated.")
         await i.followup.send(embed=e)
 

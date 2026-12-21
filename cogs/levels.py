@@ -21,6 +21,14 @@ RANK_NAMES = {n for _, n in RANKS}
 MEDALS = {1: "🥇", 2: "🥈", 3: "🥉"}
 
 
+def week_key(d=None) -> str:
+    """ISO week in the server time zone, e.g. 2026-W52."""
+    from datetime import datetime
+    from core.config import TZ
+    y, w, _ = (d or datetime.now(TZ)).isocalendar()
+    return f"{y}-W{w:02d}"
+
+
 def total_xp(level: int) -> int:
     """XP needed to reach `level`."""
     return 10 * level * level + 50 * level
@@ -62,6 +70,11 @@ class Levels(commands.Cog):
             "INSERT INTO xp(guild_id,user_id,xp,msgs,voice_secs) VALUES(?,?,?,?,?) "
             "ON CONFLICT(guild_id,user_id) DO UPDATE SET xp=excluded.xp, msgs=msgs+excluded.msgs, "
             "voice_secs=voice_secs+excluded.voice_secs", g, u, new, msgs, voice)
+        if amount > 0:
+            await db.run(
+                "INSERT INTO xp_week(guild_id,user_id,week,xp) VALUES(?,?,?,?) "
+                "ON CONFLICT(guild_id,user_id,week) DO UPDATE SET xp=xp+excluded.xp",
+                g, u, week_key(), amount)
         lo, ln = level_for(old), level_for(new)
         await self.sync_rank(member, ln, announce=ln > lo)
         return new

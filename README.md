@@ -31,12 +31,22 @@ Keep the bot running 24/7 (a small VPS or similar) for the automation to work.
 | Live timetable | next 14 days, refreshes after every change |
 | Server logs | joins, leaves, bans, roles, nicknames, channels, deletes, edits, voice, invites, boosts, commands, verification |
 | Anti-spam | flooding, mass mentions (and invite links if `MESSAGE_CONTENT=1`) → delete + 10 min timeout + case |
+| Weekly challenge | every Monday: a new challenge with a ✅ button (+100 XP), pings *Events* |
+| Student of the Week | every Monday: top XP earner of last week (students only) gets the role, a post and 200 XP |
+| Band calculator | button panel in band-score-calculator |
 | Tickets | private threads in help-desk, claim/close buttons, transcript saved |
 
 ## Commands
 | Command | Who |
 |---|---|
 | `/ping` `/rank` `/leaderboard` `/streak` `/streaks` | everyone |
+| `/band` `/rawscore` `/bandneeded` | everyone: overall band, raw score to band, what you need in your last skill |
+| `/suggest` | everyone: idea goes to suggestions with 👍/👎 voting |
+| `/buddy post` `/buddy match` `/buddy remove` | everyone: study buddy or speaking partner cards |
+| `/weekxp` | everyone: this week's top XP |
+| `/giveaway start` `end` `reroll` `list` | Events staff & moderators |
+| `/poll` `/suggestion` `/sotw` | staff: native poll, set suggestion status, crown a Student of the Week |
+| `/weeklysetup` `/weeklyoff` | administrators |
 | `/homework` | everyone: opens a form; teachers press **Mark**, the student gets band + feedback |
 | `/scoreclaim` | everyone: share a result with proof; staff approve → Achiever role + announcement |
 | `/class schedule` `/class list` `/class cancel` | teachers & event staff (list: everyone) |
