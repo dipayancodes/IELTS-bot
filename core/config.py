@@ -15,3 +15,10 @@ except Exception:  # unknown zone or tzdata missing
 
 DAILY_HOUR = int(os.getenv("DAILY_HOUR", "8"))          # local hour for the daily practice posts
 MESSAGE_CONTENT = os.getenv("MESSAGE_CONTENT", "0") == "1"  # privileged intent: log/filter message text
+
+# --- AI (Groq). The key lives ONLY in .env, never in code. -------------------------------------------------
+GROQ_API_KEY = os.getenv("GROQ_API_KEY", "").strip()
+AI_MODEL = os.getenv("AI_MODEL", "openai/gpt-oss-120b")
+AI_FEEDBACK_PER_DAY = int(os.getenv("AI_FEEDBACK_PER_DAY", "3"))   # per member
+AI_ASK_PER_DAY = int(os.getenv("AI_ASK_PER_DAY", "10"))            # per member
+AI_DAILY_CAP = int(os.getenv("AI_DAILY_CAP", "300"))               # all members together, per day

@@ -40,6 +40,8 @@ CREATE TABLE IF NOT EXISTS buddies(guild_id INTEGER, user_id INTEGER, kind TEXT,
 CREATE TABLE IF NOT EXISTS xp_week(guild_id INTEGER, user_id INTEGER, week TEXT, xp INTEGER DEFAULT 0,
   PRIMARY KEY(guild_id,user_id,week));
 CREATE TABLE IF NOT EXISTS challenge_done(guild_id INTEGER, user_id INTEGER, week TEXT, PRIMARY KEY(guild_id,user_id,week));
+CREATE TABLE IF NOT EXISTS ai_usage(guild_id INTEGER, user_id INTEGER, day TEXT, kind TEXT, n INTEGER DEFAULT 0,
+  PRIMARY KEY(guild_id,user_id,day,kind));
 """
 
 

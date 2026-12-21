@@ -40,6 +40,8 @@ Keep the bot running 24/7 (a small VPS or similar) for the automation to work.
 | Command | Who |
 |---|---|
 | `/ping` `/rank` `/leaderboard` `/streak` `/streaks` | everyone |
+| `/feedback` `/ask` | everyone: AI writing feedback (3/day) and AI tutor (10/day), only when `GROQ_API_KEY` is set |
+| `/aistatus` `/aitoggle` | administrators: usage today, pause or resume AI |
 | `/band` `/rawscore` `/bandneeded` | everyone: overall band, raw score to band, what you need in your last skill |
 | `/suggest` | everyone: idea goes to suggestions with 👍/👎 voting |
 | `/buddy post` `/buddy match` `/buddy remove` | everyone: study buddy or speaking partner cards |
@@ -59,6 +61,10 @@ Staff applications (teacher, helper, moderator, content creator, designer) → f
 
 ## `.env`
 `DISCORD_TOKEN` (required) · `GUILD_ID` (instant command updates) · `TZ_NAME` (default `Asia/Kolkata`) · `DAILY_HOUR` (default `8`) · `MESSAGE_CONTENT=1` (optional, also switch on **Message Content Intent**).
+
+## AI (optional)
+Put `GROQ_API_KEY=...` in `.env` (never in code, never in chat) and restart. Model: `openai/gpt-oss-120b` (change with `AI_MODEL`).
+Fair use is built in: per-member daily limits, a server-wide daily cap, a 20 s cooldown, input size limits, and failed requests are not counted. Without a key, AI commands simply say they aren't switched on.
 
 ## Customising
 - `core/bank.py`: add prompts, cue cards, words and tips; they rotate automatically.
