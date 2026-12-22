@@ -97,3 +97,16 @@ Fair use is built in: per-member daily limits, a server-wide daily cap, a 20 s c
 | `/studyplan [hours_per_week]` | Everyone | AI weekly plan from your profile and test date (`AI_PLAN_PER_DAY`, default 2) |
 
 Sign-ups get a DM 15 minutes before the start. Members who stay about 40% of a session (max 20 min) get 50 XP.
+
+## Learning and community tools (batch 4)
+
+| Command | Who | What it does |
+|---|---|---|
+| `/vocab add/list/quiz/remove` | Everyone | Personal word notebook with spaced repetition. The daily word has a **Save word** button |
+| Daily quiz | Everyone | One question a day in vocabulary-quizzes with A-D buttons, +10 XP. `/quizpost` (staff) posts one now, `/quizstreak` shows your count |
+| `/resource add/search/list/remove` | Teachers add, all search | Searchable library; new items are announced in new-resources |
+| `/thanks`, `/helpers` | Everyone | Thank a helper (+15 XP, 3 a day). Helper of the Month is posted automatically |
+| `/remind`, `/reminders` | Everyone | Personal reminders by DM |
+| `/swap join/leave` | Everyone | Pairs two members to swap essays, with a feedback checklist |
+| `/mydata show/delete` | Everyone | See and delete your personal records |
+| `/userinfo`, `/note add/list/delete`, `/modstats`, `/announce`, `/schedulepost`, `/schedulecancel` | Staff | Member overview, private notes, 30-day moderation stats, announcements and timed posts |

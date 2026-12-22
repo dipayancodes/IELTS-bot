@@ -86,9 +86,9 @@ class Daily(commands.Cog):
         ev = self.build(today)
         sent: list[str] = []
 
-        async def go(keys: tuple[str, ...], embed: discord.Embed, thread: str | None = None) -> None:
+        async def go(keys: tuple[str, ...], embed: discord.Embed, thread: str | None = None, view=None) -> None:
             for n, key in enumerate(keys):
-                msg = await post(guild, key, embed=embed)
+                msg = await post(guild, key, embed=embed, **({"view": view} if view else {}))
                 if msg is None:
                     continue
                 sent.append(key)
@@ -100,7 +100,8 @@ class Daily(commands.Cog):
 
         await go(("daily-writing-task", "daily-writing-prompt"), ev["writing"], "Writing answers")
         await go(("daily-speaking-task", "cue-card-of-the-day"), ev["speaking"], "Speaking answers")
-        await go(("word-of-the-day", "daily-vocabulary"), ev["vocab"])
+        from cogs.vocab import SaveView
+        await go(("word-of-the-day", "daily-vocabulary"), ev["vocab"], view=SaveView())
         await go(("daily-listening-task", "daily-listening"), ev["listening"])
         await go(("daily-reading-task", "daily-passage"), ev["reading"])
 

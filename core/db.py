@@ -54,6 +54,15 @@ CREATE TABLE IF NOT EXISTS class_extra(class_id INTEGER PRIMARY KEY, capacity IN
 CREATE TABLE IF NOT EXISTS class_rsvp(class_id INTEGER, user_id INTEGER, waitlist INTEGER DEFAULT 0, created INTEGER,
   PRIMARY KEY(class_id,user_id));
 CREATE TABLE IF NOT EXISTS class_attend(class_id INTEGER, user_id INTEGER, secs INTEGER DEFAULT 0, PRIMARY KEY(class_id,user_id));
+
+CREATE TABLE IF NOT EXISTS vocab(user_id INTEGER, word TEXT, meaning TEXT, box INTEGER DEFAULT 0, due INTEGER, created INTEGER, PRIMARY KEY(user_id, word));
+CREATE TABLE IF NOT EXISTS quiz_q(msg_id INTEGER PRIMARY KEY, guild_id INTEGER, idx INTEGER, day TEXT);
+CREATE TABLE IF NOT EXISTS quiz_ans(msg_id INTEGER, user_id INTEGER, choice INTEGER, correct INTEGER, PRIMARY KEY(msg_id, user_id));
+CREATE TABLE IF NOT EXISTS resources(id INTEGER PRIMARY KEY AUTOINCREMENT, guild_id INTEGER, title TEXT, url TEXT, tags TEXT, added_by INTEGER, created INTEGER);
+CREATE TABLE IF NOT EXISTS mod_notes(id INTEGER PRIMARY KEY AUTOINCREMENT, guild_id INTEGER, user_id INTEGER, mod_id INTEGER, note TEXT, created INTEGER);
+CREATE TABLE IF NOT EXISTS sched_posts(id INTEGER PRIMARY KEY AUTOINCREMENT, guild_id INTEGER, channel_id INTEGER, author_id INTEGER, text TEXT, due INTEGER, done INTEGER DEFAULT 0);
+CREATE TABLE IF NOT EXISTS thanks(guild_id INTEGER, giver INTEGER, receiver INTEGER, created INTEGER);
+CREATE TABLE IF NOT EXISTS reminders(id INTEGER PRIMARY KEY AUTOINCREMENT, guild_id INTEGER, user_id INTEGER, channel_id INTEGER, text TEXT, due INTEGER, done INTEGER DEFAULT 0);
 """
 
 
