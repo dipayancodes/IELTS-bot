@@ -31,6 +31,7 @@ class Automate(commands.Cog):
             *((f"Applications: {v['label']}", (lambda k=k: b.get_cog("Applications").post_panel(g, k)))
               for k, v in POSITIONS.items()),
             ("Score-claim info", lambda: b.get_cog("Scores").post_info(g)),
+            ("Onboarding panel ('Set up my profile')", lambda: b.get_cog("Onboarding").post_panel(g)),
             ("Study rooms (join-to-create)", lambda: b.get_cog("VoiceRooms").setup_rooms(g)),
             ("Band score calculator", lambda: b.get_cog("Band").post_panel(g)),
             ("Weekly challenge + Student of the Week", lambda: b.get_cog("Weekly").enable(g)),

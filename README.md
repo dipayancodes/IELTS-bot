@@ -39,6 +39,9 @@ Keep the bot running 24/7 (a small VPS or similar) for the automation to work.
 | Study rooms | join the ➕ Create channel, get a private voice room that deletes itself when empty |
 | Backups | database copied daily to `data/backups/` (last 14 kept) |
 | Error alerts | unexpected errors are posted to mod-chat (max one per 30 s) |
+| Onboarding | 🎯 button: pick test, target band, weakest skill and test date, get the matching roles, a starter plan and +50 XP |
+| Test-date reminders | DMs at 30, 14, 7, 3, 1 days and on test day; timing roles update by themselves |
+| Invite tracking | records who invited whom; an invite counts after the person verifies and stays 3 days (+100 XP, milestone bonuses) |
 | Tickets | private threads in help-desk, claim/close buttons, transcript saved |
 
 ## Commands
@@ -47,6 +50,9 @@ Keep the bot running 24/7 (a small VPS or similar) for the automation to work.
 | `/ping` `/rank` `/leaderboard` `/streak` `/streaks` | everyone |
 | `/feedback` `/ask` | everyone: AI writing feedback (3/day) and AI tutor (10/day), only when `GROQ_API_KEY` is set |
 | `/aistatus` `/aitoggle` | administrators: usage today, pause or resume AI |
+| `/profile` `/progress add` `show` `undo` `/testdate set` `show` `clear` | everyone: profile, score tracker with trend bars, test-date countdown |
+| `/invites` `/invitetop` | everyone: your invites and the leaderboard |
+| `/whoinvited` `/onboardingpanel` | staff / administrators |
 | `/room lock` `unlock` `limit` `rename` `invite` `kick` `transfer` | owner of a temporary study room |
 | `/lockdown` `/unlock` `/status` | moderators: emergency lockdown, end it, bot health |
 | `/security status` `accountage` `raidtrigger` `/roomsetup` `/backupnow` | administrators |

@@ -43,6 +43,12 @@ CREATE TABLE IF NOT EXISTS challenge_done(guild_id INTEGER, user_id INTEGER, wee
 CREATE TABLE IF NOT EXISTS ai_usage(guild_id INTEGER, user_id INTEGER, day TEXT, kind TEXT, n INTEGER DEFAULT 0,
   PRIMARY KEY(guild_id,user_id,day,kind));
 CREATE TABLE IF NOT EXISTS temp_rooms(channel_id INTEGER PRIMARY KEY, guild_id INTEGER, owner_id INTEGER, kind TEXT, created INTEGER);
+CREATE TABLE IF NOT EXISTS profiles(guild_id INTEGER, user_id INTEGER, exam TEXT, target TEXT, weak TEXT, timing TEXT,
+  test_date TEXT, td_sent INTEGER DEFAULT -1, updated INTEGER, PRIMARY KEY(guild_id,user_id));
+CREATE TABLE IF NOT EXISTS progress(id INTEGER PRIMARY KEY AUTOINCREMENT, guild_id INTEGER, user_id INTEGER, kind TEXT,
+  l REAL, r REAL, w REAL, s REAL, overall REAL, note TEXT, created INTEGER);
+CREATE TABLE IF NOT EXISTS invites(guild_id INTEGER, user_id INTEGER, inviter_id INTEGER, code TEXT, joined INTEGER,
+  counted INTEGER DEFAULT 0, PRIMARY KEY(guild_id,user_id));
 """
 
 
