@@ -110,3 +110,16 @@ Sign-ups get a DM 15 minutes before the start. Members who stay about 40% of a s
 | `/swap join/leave` | Everyone | Pairs two members to swap essays, with a feedback checklist |
 | `/mydata show/delete` | Everyone | See and delete your personal records |
 | `/userinfo`, `/note add/list/delete`, `/modstats`, `/announce`, `/schedulepost`, `/schedulecancel` | Staff | Member overview, private notes, 30-day moderation stats, announcements and timed posts |
+
+## Speaking AI, stats and ticket extras (batch 5)
+
+| Feature | What it does |
+|---|---|
+| `/speaking audio part [question]` | Upload a recording (max 3 min). Whisper transcribes it, then the AI gives Fluency, Vocabulary and Grammar feedback with an estimated band range. 2 a day (`AI_SPEAKING_PER_DAY`). It **cannot judge pronunciation**, and fillers are usually hidden. Audio is held in memory only and never saved |
+| Booster perks | Server Boosters and Premium Members get double AI limits (feedback, ask, study plan, speaking) |
+| `/serverstats report [days]` | Joins, leaves, active members, sessions, homework and tickets (staff). A weekly report is posted in mod-chat on Mondays |
+| `/serverstats counter on/off` | Live member counter as a locked voice channel name (admin) |
+| Ticket ratings | When a ticket closes, the owner gets a DM with 1-5 star buttons; ratings go to ticket-log |
+| Ticket auto-close | A ticket with no messages for 2 days gets a warning and closes after 3 days, with the normal transcript |
+
+New settings in `.env`: `AI_SPEAKING_PER_DAY`, `AI_STT_MODEL`, `SPEAKING_MAX_SECS`, `AI_PLAN_PER_DAY`.

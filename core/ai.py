@@ -11,6 +11,7 @@ from core import config
 
 log = logging.getLogger("ielts-bot")
 URL = "https://api.groq.com/openai/v1/chat/completions"
+STT_URL = "https://api.groq.com/openai/v1/audio/transcriptions"
 
 
 class AIError(Exception):
@@ -65,6 +66,46 @@ class Groq:
                     raise AIError("The AI gave an empty answer. Please try again.")
                 return text.strip()
         raise AIError("The AI is unavailable right now.")
+
+
+async def _transcribe(self, data: bytes, filename: str) -> dict:
+    """Speech to text with Whisper. Returns the verbose_json answer (text + segments). The audio is only held in memory."""
+    if not enabled():
+        raise AIError("AI is not configured yet.")
+    if self._s is None or self._s.closed:
+        self._s = aiohttp.ClientSession(timeout=aiohttp.ClientTimeout(total=90))
+    headers = {"Authorization": f"Bearer {config.GROQ_API_KEY}"}
+    async with self._lock:
+        for attempt in (1, 2):
+            form = aiohttp.FormData()
+            form.add_field("file", data, filename=filename, content_type="application/octet-stream")
+            form.add_field("model", config.AI_STT_MODEL)
+            form.add_field("response_format", "verbose_json")
+            form.add_field("language", "en")
+            form.add_field("temperature", "0")
+            try:
+                async with self._s.post(STT_URL, data=form, headers=headers) as r:
+                    if r.status in (429, 500, 502, 503) and attempt == 1:
+                        await asyncio.sleep(3)
+                        continue
+                    if r.status == 401:
+                        raise AIError("The AI key was rejected. An admin needs to check it.")
+                    if r.status == 429:
+                        raise AIError("The AI is busy right now. Please try again in a minute.")
+                    if r.status in (400, 413):
+                        raise AIError("I couldn't read that audio file. Try an mp3, m4a or wav under 25 MB.")
+                    if r.status >= 400:
+                        log.error("Groq STT error %s: %s", r.status, (await r.text())[:300])
+                        raise AIError("The speech service had a problem. Please try again later.")
+                    return await r.json()
+            except (aiohttp.ClientError, asyncio.TimeoutError):
+                if attempt == 1:
+                    continue
+                raise AIError("Couldn't reach the AI service. Please try again later.")
+    raise AIError("The AI is unavailable right now.")
+
+
+Groq.transcribe = _transcribe
 
 
 def parse_json(text: str) -> dict | None:

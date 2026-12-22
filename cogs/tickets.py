@@ -7,13 +7,17 @@ import time
 
 import discord
 from discord import app_commands
-from discord.ext import commands
+from discord.ext import commands, tasks
 
 from core.channels import find, post
 from core.panelkit import clear_bot_messages
 from core.perms import SUPPORT, has_any, role
 
 log = logging.getLogger("ielts-bot")
+
+
+IDLE_WARN = 48 * 3600
+IDLE_CLOSE = 72 * 3600
 
 
 def is_staff(member) -> bool:
@@ -58,9 +62,26 @@ class ControlView(discord.ui.View):
         await cog.close(interaction)
 
 
+class RateView(discord.ui.View):
+    def __init__(self) -> None:
+        super().__init__(timeout=None)
+        for n in range(1, 6):
+            b = discord.ui.Button(label=f"{n} ⭐", style=discord.ButtonStyle.secondary, custom_id=f"ielts:ticket:rate{n}")
+            b.callback = self.make(n)
+            self.add_item(b)
+
+    @staticmethod
+    def make(n: int):
+        async def cb(i: discord.Interaction) -> None:
+            await i.client.get_cog("Tickets").rate(i, n)
+        return cb
+
+
 class Tickets(commands.Cog):
     def __init__(self, bot: commands.Bot) -> None:
         self.bot = bot
+        self.warned: set[int] = set()
+        self.idle.start()
 
     async def post_panel(self, guild: discord.Guild, channel: discord.TextChannel | None = None):
         channel = channel or find(guild, "help-desk")
@@ -120,6 +141,10 @@ class Tickets(commands.Cog):
         if not (is_staff(i.user) or i.user.id == row["user_id"]):
             return await i.response.send_message("Only the ticket owner or support team can close it.", ephemeral=True)
         await i.response.send_message("🔒 Closing this ticket and saving a transcript…")
+        await self.finish(i.guild, th, row, i.user.id, i.user.mention)
+
+    async def finish(self, guild: discord.Guild, th: discord.Thread, row, closer_id: int, closer_mention: str) -> None:
+        db = self.bot.db
         lines = [f"Transcript · ticket #{row['id']:04d} · {row['subject']}"]
         if not self.bot.intents.message_content:
             lines.append("(Message Content intent is off: only bot messages show their text.)")
@@ -131,25 +156,89 @@ class Tickets(commands.Cog):
         except discord.HTTPException:
             pass
         now = int(time.time())
-        await db.run("UPDATE tickets SET status='closed', closed=?, closed_by=? WHERE id=?", now, i.user.id, row["id"])
-        ch = find(i.guild, "ticket-transcripts")
+        await db.run("UPDATE tickets SET status='closed', closed=?, closed_by=? WHERE id=?", now, closer_id, row["id"])
+        ch = find(guild, "ticket-transcripts")
         if ch:
             f = discord.File(io.BytesIO("\n".join(lines).encode()), filename=f"ticket-{row['id']:04d}.txt")
             try:
-                await ch.send(f"Ticket **#{row['id']:04d}** · {row['subject']} · closed by {i.user.mention}", file=f,
+                await ch.send(f"Ticket **#{row['id']:04d}** · {row['subject']} · closed by {closer_mention}", file=f,
                               allowed_mentions=discord.AllowedMentions.none())
             except discord.HTTPException:
                 pass
         mins = max(1, (now - row["created"]) // 60)
         for key in ("closed-tickets", "ticket-log"):
-            await post(i.guild, key, embed=discord.Embed(
+            await post(guild, key, embed=discord.Embed(
                 title="🔒 Ticket closed", color=0xEF4444,
                 description=f"**#{row['id']:04d}** · {row['subject']}\nOwner <@{row['user_id']}> · closed by "
-                            f"{i.user.mention} · open for {mins} min"))
+                            f"{closer_mention} · open for {mins} min"))
         try:
             await th.edit(archived=True, locked=True)
         except discord.HTTPException:
             pass
+        await self.ask_rating(guild, row)
+
+    async def ask_rating(self, guild: discord.Guild, row) -> None:
+        owner = guild.get_member(row["user_id"])
+        if owner is None:
+            return
+        e = discord.Embed(title="How was our help?", color=0xF59E0B,
+                          description=f"Your ticket **#{row['id']:04d}** ({row['subject']}) in **{guild.name}** is closed. Please rate the support you got. It takes one tap and helps us improve.")
+        e.set_footer(text=f"ticket:{row['id']}")
+        try:
+            await owner.send(embed=e, view=RateView())
+        except discord.HTTPException:
+            pass
+
+    async def rate(self, i: discord.Interaction, stars: int) -> None:
+        footer = (i.message.embeds[0].footer.text or "") if i.message.embeds else ""
+        try:
+            tid = int(footer.split(":", 1)[1])
+        except (IndexError, ValueError):
+            return await i.response.send_message("I can't find that ticket.", ephemeral=True)
+        row = await self.bot.db.one("SELECT * FROM tickets WHERE id=?", tid)
+        if not row or row["user_id"] != i.user.id:
+            return await i.response.send_message("This rating isn't for you.", ephemeral=True)
+        await self.bot.db.run("INSERT OR REPLACE INTO ticket_rating VALUES(?,?,?,?,?)", tid, row["guild_id"], i.user.id, stars, int(time.time()))
+        g = self.bot.get_guild(row["guild_id"])
+        if g:
+            await post(g, "ticket-log", embed=discord.Embed(title="⭐ Ticket rated", color=0xF59E0B,
+                       description=f"**#{tid:04d}** · {row['subject']}\n{'⭐' * stars} ({stars}/5)"))
+        await i.response.edit_message(embed=discord.Embed(title="Thank you! 💛", color=0x57F287, description=f"You rated the help **{stars}/5**."), view=None)
+
+    @tasks.loop(hours=1)
+    async def idle(self) -> None:
+        now = time.time()
+        for row in await self.bot.db.all("SELECT * FROM tickets WHERE status='open'"):
+            g = self.bot.get_guild(row["guild_id"])
+            th = g.get_thread(row["thread_id"]) if g else None
+            if th is None:
+                continue
+            last = discord.utils.snowflake_time(th.last_message_id).timestamp() if th.last_message_id else row["created"]
+            quiet = now - last
+            if quiet > IDLE_CLOSE and row["id"] in self.warned:
+                self.warned.discard(row["id"])
+                try:
+                    await th.send("🔒 Closing this ticket because nobody wrote for 3 days. You can always open a new one.")
+                except discord.HTTPException:
+                    continue
+                await self.finish(g, th, row, self.bot.user.id, self.bot.user.mention)
+            elif quiet > IDLE_WARN and row["id"] not in self.warned:
+                self.warned.add(row["id"])
+                try:
+                    await th.send(f"⏰ <@{row['user_id']}> no messages for 2 days. This ticket closes automatically in 1 day unless someone writes here.",
+                                  allowed_mentions=discord.AllowedMentions(users=True))
+                except discord.HTTPException:
+                    pass
+            elif quiet < IDLE_WARN:
+                self.warned.discard(row["id"])
+
+    @idle.before_loop
+    async def _wait(self) -> None:
+        await self.bot.wait_until_ready()
+
+    async def cog_unload(self) -> None:
+        self.idle.cancel()
+
 
     @app_commands.command(name="ticketpanel", description="Post the 'Open a ticket' panel (admins only)")
     @app_commands.guild_only()
@@ -163,7 +252,7 @@ class Tickets(commands.Cog):
 
 
 def persistent_views() -> list[discord.ui.View]:
-    return [PanelView(), ControlView()]
+    return [PanelView(), ControlView(), RateView()]
 
 
 async def setup(bot: commands.Bot) -> None:

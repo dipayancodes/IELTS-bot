@@ -23,3 +23,6 @@ AI_FEEDBACK_PER_DAY = int(os.getenv("AI_FEEDBACK_PER_DAY", "3"))   # per member
 AI_ASK_PER_DAY = int(os.getenv("AI_ASK_PER_DAY", "10"))            # per member
 AI_DAILY_CAP = int(os.getenv("AI_DAILY_CAP", "300"))               # all members together, per day
 AI_PLAN_PER_DAY = int(os.getenv("AI_PLAN_PER_DAY", "2"))                # /studyplan per member
+AI_SPEAKING_PER_DAY = int(os.getenv("AI_SPEAKING_PER_DAY", "2"))      # /speaking per member
+AI_STT_MODEL = os.getenv("AI_STT_MODEL", "whisper-large-v3-turbo")
+SPEAKING_MAX_SECS = int(os.getenv("SPEAKING_MAX_SECS", "180"))
