@@ -6,7 +6,7 @@ import time
 
 import discord
 from discord import app_commands
-from discord.ext import commands
+from discord.ext import commands, tasks
 
 from core.perms import role
 
@@ -21,10 +21,18 @@ class VoiceRooms(commands.Cog):
         self.bot = bot
         self.cool: dict[int, float] = {}
         self.ready_done = False
+        self.sweep.start()
 
     # ---------------- helpers ----------------
-    def overwrites(self, guild: discord.Guild, owner: discord.Member | None, locked: bool = False):
+    def overwrites(self, guild: discord.Guild, owner: discord.Member | None, locked: bool = False,
+                   only: list[discord.Member] | None = None):
         member = role(guild, "Member")
+        if only:  # private room for specific people
+            ow = {guild.default_role: discord.PermissionOverwrite(view_channel=False, connect=False),
+                  guild.me: discord.PermissionOverwrite(view_channel=True, connect=True, manage_channels=True, move_members=True)}
+            for u in only:
+                ow[u] = discord.PermissionOverwrite(view_channel=True, connect=True, speak=True, stream=True)
+            return ow
         base = discord.PermissionOverwrite(view_channel=True, connect=not locked, speak=True, stream=True)
         ow: dict = {guild.default_role: discord.PermissionOverwrite(view_channel=False, connect=False)}
         if member:
@@ -38,12 +46,13 @@ class VoiceRooms(commands.Cog):
         return ow
 
     async def make_room(self, guild: discord.Guild, name: str, owner: discord.Member | None, kind: str = "study",
-                        limit: int = 0, category: discord.CategoryChannel | None = None) -> discord.VoiceChannel:
+                        limit: int = 0, category: discord.CategoryChannel | None = None,
+                        only: list[discord.Member] | None = None) -> discord.VoiceChannel:
         cat = category
         if cat is None:
             cid = await self.bot.db.get(guild.id, "room_category")
             cat = guild.get_channel(int(cid)) if cid else None
-        ch = await guild.create_voice_channel(name[:100], category=cat, overwrites=self.overwrites(guild, owner),
+        ch = await guild.create_voice_channel(name[:100], category=cat, overwrites=self.overwrites(guild, owner, only=only),
                                               user_limit=limit, reason=f"Temporary {kind} room")
         await self.bot.db.run("INSERT OR REPLACE INTO temp_rooms VALUES(?,?,?,?,?)", ch.id, guild.id,
                               owner.id if owner else 0, kind, int(time.time()))
@@ -58,6 +67,23 @@ class VoiceRooms(commands.Cog):
             await channel.delete(reason="Temporary room is empty")
         except discord.HTTPException:
             pass
+
+    @tasks.loop(minutes=2)
+    async def sweep(self) -> None:
+        """Delete rooms nobody ever joined (e.g. a matched speaking partner who didn't show up)."""
+        for r in await self.bot.db.all("SELECT channel_id FROM temp_rooms WHERE created<?", int(time.time()) - 300):
+            ch = self.bot.get_channel(r["channel_id"])
+            if ch is None:
+                await self.bot.db.run("DELETE FROM temp_rooms WHERE channel_id=?", r["channel_id"])
+            elif not [x for x in ch.members if not x.bot]:
+                await self.drop(ch)
+
+    @sweep.before_loop
+    async def _wait(self) -> None:
+        await self.bot.wait_until_ready()
+
+    async def cog_unload(self) -> None:
+        self.sweep.cancel()
 
     # ---------------- setup ----------------
     async def setup_rooms(self, guild: discord.Guild) -> str:

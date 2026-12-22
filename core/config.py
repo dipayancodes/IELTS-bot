@@ -22,3 +22,4 @@ AI_MODEL = os.getenv("AI_MODEL", "openai/gpt-oss-120b")
 AI_FEEDBACK_PER_DAY = int(os.getenv("AI_FEEDBACK_PER_DAY", "3"))   # per member
 AI_ASK_PER_DAY = int(os.getenv("AI_ASK_PER_DAY", "10"))            # per member
 AI_DAILY_CAP = int(os.getenv("AI_DAILY_CAP", "300"))               # all members together, per day
+AI_PLAN_PER_DAY = int(os.getenv("AI_PLAN_PER_DAY", "2"))                # /studyplan per member

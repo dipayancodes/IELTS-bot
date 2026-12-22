@@ -71,13 +71,15 @@ class Classes(commands.Cog):
     @group.command(name="schedule", description="Schedule a class, mock test or event")
     @app_commands.describe(title="e.g. Writing Task 2 masterclass", date="YYYY-MM-DD", time="24h HH:MM in the server's time zone",
                            kind="What is it?", channel="Voice or stage channel", duration="Minutes (default 60)",
-                           host="Who is teaching (default: you)", details="Optional notes")
+                           host="Who is teaching (default: you)", details="Optional notes",
+                           capacity="Max sign-ups (0 = unlimited; extra people join a waitlist)")
     @app_commands.choices(kind=[app_commands.Choice(name=v[0], value=k) for k, v in KINDS.items()])
     async def schedule(self, i: discord.Interaction, title: str, date: str, time: str,
                        channel: discord.VoiceChannel | discord.StageChannel,
                        kind: app_commands.Choice[str] | None = None,
                        duration: app_commands.Range[int, 15, 480] = 60,
-                       host: discord.Member | None = None, details: str | None = None) -> None:
+                       host: discord.Member | None = None, details: str | None = None,
+                       capacity: app_commands.Range[int, 0, 500] = 0) -> None:
         if not allowed(i.user):
             return await i.response.send_message("🔒 Only teachers and event staff can schedule sessions.", ephemeral=True)
         when = parse_when(date, time)
@@ -105,7 +107,11 @@ class Classes(commands.Cog):
             await self.bot.db.run("UPDATE classes SET event_id=? WHERE id=?", ev.id, cid)
         except discord.HTTPException:
             event_note = "\n(I couldn't create the Discord event. I'd need **Manage Events**.)"
-        sent = await post(i.guild, KINDS[k][1], embed=self.embed(row, i.guild, "📅 Scheduled"))
+        att = self.bot.get_cog("Attendance")
+        sent = await post(i.guild, KINDS[k][1], embed=self.embed(row, i.guild, "📅 Scheduled"),
+                          **({"view": att.new_view()} if att else {}))
+        if sent:
+            await self.bot.db.run("INSERT OR REPLACE INTO class_extra(class_id,capacity,msg_id) VALUES(?,?,?)", cid, capacity, sent.id)
         await self.refresh_timetable(i.guild)
         where = sent.channel.mention if sent else "(announcement channel not found)"
         await i.followup.send(f"✅ Scheduled **{title}** · <t:{ts}:F> · id **{cid}** · announced in {where}.{event_note}")

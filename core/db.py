@@ -49,6 +49,11 @@ CREATE TABLE IF NOT EXISTS progress(id INTEGER PRIMARY KEY AUTOINCREMENT, guild_
   l REAL, r REAL, w REAL, s REAL, overall REAL, note TEXT, created INTEGER);
 CREATE TABLE IF NOT EXISTS invites(guild_id INTEGER, user_id INTEGER, inviter_id INTEGER, code TEXT, joined INTEGER,
   counted INTEGER DEFAULT 0, PRIMARY KEY(guild_id,user_id));
+CREATE TABLE IF NOT EXISTS class_extra(class_id INTEGER PRIMARY KEY, capacity INTEGER DEFAULT 0, msg_id INTEGER,
+  dm_sent INTEGER DEFAULT 0, xp_done INTEGER DEFAULT 0);
+CREATE TABLE IF NOT EXISTS class_rsvp(class_id INTEGER, user_id INTEGER, waitlist INTEGER DEFAULT 0, created INTEGER,
+  PRIMARY KEY(class_id,user_id));
+CREATE TABLE IF NOT EXISTS class_attend(class_id INTEGER, user_id INTEGER, secs INTEGER DEFAULT 0, PRIMARY KEY(class_id,user_id));
 """
 
 

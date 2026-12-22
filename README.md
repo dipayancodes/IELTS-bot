@@ -84,3 +84,16 @@ Fair use is built in: per-member daily limits, a server-wide daily cap, a 20 s c
 - `core/bank.py`: add prompts, cue cards, words and tips; they rotate automatically.
 - `core/content.py`: panel texts. `core/access.py`: who sees/writes where. `core/roles.py`: roles. `data/channels.txt`: layout.
 - `core/perms.py`: which roles count as teachers / moderators / hiring staff.
+
+## Teaching tools (batch 3)
+
+| Command | Who | What it does |
+|---|---|---|
+| `/class schedule ... capacity:N` | Teachers | Announcement gets a **Sign up** button. When full, extra people join a waitlist and are promoted (with a DM) when a seat opens |
+| `/myclasses` | Everyone | Sessions you're signed up for |
+| `/attendance <id>` | Teachers | Who came (time in the voice channel), walk-ins and no-shows |
+| `/queue` | Teachers | Homework and score claims waiting; the bot pings Teaching Staff daily if homework waits over 48 h |
+| `/speakingmatch join/leave/queue` | Everyone | Pairs two members, opens a private voice room and posts a cue card |
+| `/studyplan [hours_per_week]` | Everyone | AI weekly plan from your profile and test date (`AI_PLAN_PER_DAY`, default 2) |
+
+Sign-ups get a DM 15 minutes before the start. Members who stay about 40% of a session (max 20 min) get 50 XP.
