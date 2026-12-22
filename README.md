@@ -34,6 +34,11 @@ Keep the bot running 24/7 (a small VPS or similar) for the automation to work.
 | Weekly challenge | every Monday: a new challenge with a ✅ button (+100 XP), pings *Events* |
 | Student of the Week | every Monday: top XP earner of last week (students only) gets the role, a post and 200 XP |
 | Band calculator | button panel in band-score-calculator |
+| Raid protection | 8 joins in 20 s turns on protection mode for 15 min: young accounts are turned away, invites paused, staff alerted |
+| Scam filter | removes look-alike Discord/Steam links, scam bait and @everyone+link; 1 h timeout (needs `MESSAGE_CONTENT=1`) |
+| Study rooms | join the ➕ Create channel, get a private voice room that deletes itself when empty |
+| Backups | database copied daily to `data/backups/` (last 14 kept) |
+| Error alerts | unexpected errors are posted to mod-chat (max one per 30 s) |
 | Tickets | private threads in help-desk, claim/close buttons, transcript saved |
 
 ## Commands
@@ -42,6 +47,9 @@ Keep the bot running 24/7 (a small VPS or similar) for the automation to work.
 | `/ping` `/rank` `/leaderboard` `/streak` `/streaks` | everyone |
 | `/feedback` `/ask` | everyone: AI writing feedback (3/day) and AI tutor (10/day), only when `GROQ_API_KEY` is set |
 | `/aistatus` `/aitoggle` | administrators: usage today, pause or resume AI |
+| `/room lock` `unlock` `limit` `rename` `invite` `kick` `transfer` | owner of a temporary study room |
+| `/lockdown` `/unlock` `/status` | moderators: emergency lockdown, end it, bot health |
+| `/security status` `accountage` `raidtrigger` `/roomsetup` `/backupnow` | administrators |
 | `/band` `/rawscore` `/bandneeded` | everyone: overall band, raw score to band, what you need in your last skill |
 | `/suggest` | everyone: idea goes to suggestions with 👍/👎 voting |
 | `/buddy post` `/buddy match` `/buddy remove` | everyone: study buddy or speaking partner cards |

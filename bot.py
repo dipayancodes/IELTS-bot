@@ -69,6 +69,12 @@ class Bot(commands.Bot):
         log.info("Logged in as %s (%s) · members intent: %s · message-content intent: %s",
                  self.user, self.user.id, self.intents.members, self.intents.message_content)
 
+    async def on_error(self, event_method: str, *args, **kwargs) -> None:
+        log.exception("Error in event %s", event_method)
+        err = sys.exc_info()[1]
+        if err is not None:
+            self.dispatch("bot_error", None, f"event {event_method}", err)
+
     async def close(self) -> None:
         await self.db.close()
         await super().close()
@@ -79,6 +85,8 @@ async def on_app_command_error(interaction: discord.Interaction, error: Exceptio
         msg = "🔒 You don't have permission to use this command."
     else:
         log.exception("Command error", exc_info=error)
+        cmd = interaction.command.qualified_name if interaction.command else "unknown"
+        interaction.client.dispatch("bot_error", interaction.guild, f"/{cmd}", getattr(error, "original", error))
         msg = "⚠️ Something went wrong running that command."
     if interaction.response.is_done():
         await interaction.followup.send(msg, ephemeral=True)
