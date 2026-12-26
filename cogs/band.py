@@ -6,6 +6,7 @@ from discord import app_commands
 from discord.ext import commands
 
 from cogs.scores import overall
+from core.cardkit import reply
 from core.channels import find
 
 def valid_skill(text: str) -> float | None:
@@ -35,6 +36,12 @@ def needed(three: list[float], target: float) -> float | None:
     return None
 
 
+async def send_band(i: discord.Interaction, vals: list[float]) -> None:
+    avg = sum(vals) / 4
+    await reply(i, "band", {"overall": f"{overall(vals):g}", "scores": [f"{v:g}" for v in vals],
+                            "note": f"Average {avg:g}, rounded to the nearest half band"}, summary(*vals), ephemeral=True)
+
+
 def summary(l: float, r: float, w: float, s: float) -> discord.Embed:
     o = overall([l, r, w, s])
     e = discord.Embed(title=f"🧮  Overall band {o:g}", color=0x57F287)
@@ -53,7 +60,7 @@ class CalcModal(discord.ui.Modal, title="Overall band calculator"):
         vals = [valid_skill(x.value) for x in (self.l, self.r, self.w, self.s)]
         if None in vals:
             return await i.response.send_message("Each score must be from 0 to 9 in steps of 0.5.", ephemeral=True)
-        await i.response.send_message(embed=summary(*vals), ephemeral=True)
+        await send_band(i, vals)
 
 
 class CalcView(discord.ui.View):
@@ -76,7 +83,7 @@ class Band(commands.Cog):
         vals = [listening, reading, writing, speaking]
         if any(v * 2 != int(v * 2) for v in vals):
             return await i.response.send_message("Scores come in half bands only (6, 6.5, 7...).", ephemeral=True)
-        await i.response.send_message(embed=summary(*vals), ephemeral=True)
+        await send_band(i, vals)
 
     @app_commands.command(name="rawscore", description="Convert a raw score out of 40 to a band (approximate)")
     @app_commands.choices(test=[app_commands.Choice(name="Listening", value="listening"),

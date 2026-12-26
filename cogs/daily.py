@@ -10,6 +10,7 @@ from discord import app_commands
 from discord.ext import commands, tasks
 
 from core import bank as B
+from core.cardkit import find_user, name_of, reply
 from core.channels import find, post
 from core.config import DAILY_HOUR, TZ
 from core.perms import role
@@ -224,9 +225,14 @@ class Daily(commands.Cog):
         if not row:
             return await i.response.send_message(f"{member.display_name} hasn't started a streak yet.", ephemeral=True)
         live = row["last_day"] in (local_today().isoformat(), (local_today() - timedelta(days=1)).isoformat())
-        await i.response.send_message(
-            f"🔥 **{member.display_name}**: {row['current'] if live else 0}-day streak · best **{row['best']}** · "
-            f"**{row['total']}** days practised", ephemeral=True)
+        now = row["current"] if live else 0
+        week = 7 if now and now % 7 == 0 else now % 7
+        await reply(i, "stat", {
+            "avatar": member, "name": name_of(member), "sub": f"On a {now}-day streak" if now else "Ready to start again",
+            "stats": [("Day streak", str(now)), ("Best streak", str(row["best"])), ("Days practised", str(row["total"]))],
+            "days": week, "days_note": "Full week done!" if week == 7 else f"{7 - week} to a full week",
+        }, discord.Embed(color=0xC90407, description=f"🔥 **{member.display_name}**: {now}-day streak · best **{row['best']}** · "
+                                                     f"**{row['total']}** days practised"), ephemeral=True)
 
     @app_commands.command(name="streaks", description="Top practice streaks in the server")
     @app_commands.guild_only()
@@ -237,7 +243,10 @@ class Daily(commands.Cog):
         e = discord.Embed(title="🔥  Longest active streaks", color=0xF97316,
                           description="\n".join(f"`{n}.` <@{r['user_id']}> · **{r['current']}** days (best {r['best']})"
                                                 for n, r in enumerate(rows, 1)) or "*No active streaks yet.*")
-        await i.response.send_message(embed=e)
+        people = [(r, find_user(self.bot, i.guild, r["user_id"])) for r in rows]
+        await reply(i, "board", {"title": "Longest active streaks", "sub": "Practising every day", "empty": "No active streaks yet.",
+                                 "rows": [{"name": name_of(u), "avatar": u, "value": f"{r['current']} day{'s' if r['current'] != 1 else ''}", "note": f"best {r['best']}", "score": r["current"]}
+                                          for r, u in people]}, e)
 
     # ------------------------------------------------------------- admin
     @app_commands.command(name="dailysetup", description="Turn on the automatic daily practice posts (admins only)")

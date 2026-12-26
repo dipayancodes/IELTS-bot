@@ -10,6 +10,7 @@ import discord
 from discord import app_commands
 from discord.ext import commands, tasks
 
+from core.cardkit import find_user, make, name_of, reply
 from core.channels import find, post
 
 log = logging.getLogger("ielts-bot")
@@ -51,6 +52,7 @@ class Levels(commands.Cog):
     def __init__(self, bot: commands.Bot) -> None:
         self.bot = bot
         self._cool: dict[tuple[int, int], float] = {}
+        self._board_key: dict[int, str] = {}
 
     async def cog_load(self) -> None:
         self.voice_loop.start()
@@ -143,6 +145,21 @@ class Levels(commands.Cog):
         e.timestamp = discord.utils.utcnow()
         return e
 
+    async def _board_data(self, guild: discord.Guild) -> dict:
+        rows = await self.bot.db.all("SELECT user_id, xp FROM xp WHERE guild_id=? ORDER BY xp DESC LIMIT 10", guild.id)
+        out = []
+        for r in rows:
+            u = find_user(self.bot, guild, r["user_id"])
+            out.append({"name": name_of(u), "avatar": u, "value": f"{r['xp']:,} XP", "note": f"Lv {level_for(r['xp'])}", "score": r["xp"]})
+        return {"title": "Server leaderboard", "sub": "Top 10 by total XP", "rows": out, "empty": "No XP earned yet. Start chatting!"}
+
+    async def _board_message(self, guild: discord.Guild) -> tuple[dict, str]:
+        """-> (what to send, a key that only changes when the board does)"""
+        data = await self._board_data(guild)
+        key = repr([(r["name"], r["value"], str(r["avatar"] and r["avatar"].display_avatar.url)) for r in data["rows"]])
+        file = await make("board", data)
+        return ({"file": file, "embed": None} if file else {"file": None, "embed": await self._board_embed(guild)}), key
+
     async def setup_board(self, guild: discord.Guild) -> discord.abc.GuildChannel | None:
         ch = find(guild, "leaderboard")
         if ch is None:
@@ -153,7 +170,9 @@ class Levels(commands.Cog):
                 await (await ch.fetch_message(int(old))).delete()
             except discord.HTTPException:
                 pass
-        msg = await ch.send(embed=await self._board_embed(guild))
+        out, key = await self._board_message(guild)
+        msg = await ch.send(**{k: v for k, v in out.items() if v is not None})
+        self._board_key[guild.id] = key
         await self.bot.db.put(guild.id, "lb_msg", str(msg.id))
         return ch
 
@@ -166,7 +185,11 @@ class Levels(commands.Cog):
                 continue
             try:
                 msg = await ch.fetch_message(int(mid))
-                await msg.edit(embed=await self._board_embed(guild))
+                out, key = await self._board_message(guild)
+                if self._board_key.get(guild.id) == key:
+                    continue                     # nothing changed, so nothing to upload
+                await msg.edit(embed=out["embed"], attachments=[out["file"]] if out["file"] else [])
+                self._board_key[guild.id] = key
             except discord.NotFound:
                 await self.setup_board(guild)
             except discord.HTTPException:
@@ -197,13 +220,17 @@ class Levels(commands.Cog):
                     value=f"`{mini_bar((xp - base) / (nxt - base))}` {xp - base:,} / {nxt - base:,} XP", inline=False)
         if row:
             e.set_footer(text=f"{xp:,} XP total · {row['msgs']:,} messages · {row['voice_secs'] // 3600}h in voice")
-        await interaction.response.send_message(embed=e)
+        await reply(interaction, "rank", {
+            "avatar": member, "name": name_of(member), "sub": rank_for(lvl),
+            "stats": [("Level", str(lvl)), ("Server rank", f"#{pos}"), ("Messages", f"{row['msgs'] if row else 0:,}"),
+                      ("In voice", f"{(row['voice_secs'] if row else 0) // 3600} h")],
+            "bar_left": f"{xp:,} XP", "bar_right": f"{xp - base:,} / {nxt - base:,} XP to level {lvl + 1}",
+            "frac": (xp - base) / (nxt - base)}, e)
 
     @app_commands.command(name="leaderboard", description="Top 10 members by XP")
     @app_commands.guild_only()
     async def leaderboard(self, interaction: discord.Interaction) -> None:
-        e = await self._board_embed(interaction.guild)
-        await interaction.response.send_message(embed=e)
+        await reply(interaction, "board", await self._board_data(interaction.guild), await self._board_embed(interaction.guild))
 
     @app_commands.command(name="givexp", description="Give or remove XP (admins only)")
     @app_commands.describe(amount="Use a negative number to remove XP")

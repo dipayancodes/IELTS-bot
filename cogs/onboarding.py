@@ -9,6 +9,7 @@ import discord
 from discord import app_commands
 from discord.ext import commands
 
+from core.cardkit import name_of, reply
 from core.channels import find
 from core.config import TZ
 from core.perms import role
@@ -177,7 +178,20 @@ class Onboarding(commands.Cog):
                 e.add_field(name="Test date", value=f"{row['test_date']} ({left} days)" if left >= 0 else row["test_date"])
         else:
             e.description = "No profile yet. Press **Set up my profile** in the get-roles channel." if m.id == i.user.id else "No profile set up yet."
-        await i.response.send_message(embed=e, ephemeral=not public)
+        when = "Not set"
+        if row and row["test_date"]:
+            left = (date.fromisoformat(row["test_date"]) - datetime.now(TZ).date()).days
+            when = f"in {left} days" if left > 1 else "tomorrow" if left == 1 else "today" if left == 0 else "Completed"
+        await reply(i, "profile", {
+            "avatar": m, "name": name_of(m), "sub": rank_for(lv),
+            "stats": [("Level", str(lv)), ("Total XP", f"{xp['xp'] if xp else 0:,}"),
+                      ("Day streak", str(st["current"] if st else 0)), ("Best streak", str(st["best"] if st else 0))],
+            "has": bool(row), "weak": (row["weak"] or "").replace("Focus: ", "") if row else "",
+            "facts": [("Test", row["exam"] or "Not set"), ("Target", (row["target"] or "Not set").replace("Target Band ", "Band ")),
+                      ("Test date", when)] if row else [],
+            "empty": ("No IELTS profile yet", "Press “Set up my profile” in the get-roles channel." if m.id == i.user.id
+                      else "This member hasn't set one up."),
+        }, e, ephemeral=not public)
 
 
 def persistent_views() -> list[discord.ui.View]:

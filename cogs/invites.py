@@ -8,6 +8,7 @@ import discord
 from discord import app_commands
 from discord.ext import commands, tasks
 
+from core.cardkit import find_user, name_of, reply
 from core.channels import post
 from core.perms import MODS, has_any, role
 
@@ -142,7 +143,10 @@ class Invites(commands.Cog):
         nxt = next((k for k in sorted(MILESTONES) if k > ok), None)
         e.set_footer(text=f"An invite counts when the person verifies and stays {STAY_DAYS} days. "
                           + (f"Next reward at {nxt}." if nxt else "You reached every milestone!"))
-        await i.response.send_message(embed=e, ephemeral=True)
+        await reply(i, "stat", {
+            "avatar": m, "name": name_of(m), "sub": "Invites", "stats": [("Counted", str(ok)), ("Waiting", str(pend)), ("Didn't count", str(lost))],
+            "bar": (f"Next reward at {nxt}" if nxt else "Every milestone reached", f"{nxt - ok} to go" if nxt else "Thank you!", ok / nxt if nxt else 1.0),
+        }, e, ephemeral=True)
 
     @app_commands.command(name="invitetop", description="Top inviters")
     @app_commands.guild_only()
@@ -150,8 +154,10 @@ class Invites(commands.Cog):
         rows = await self.bot.db.all("SELECT inviter_id, COUNT(*) c FROM invites WHERE guild_id=? AND counted=1 AND inviter_id!=0 "
                                      "GROUP BY inviter_id ORDER BY c DESC LIMIT 10", i.guild_id)
         text = "\n".join(f"**{n}.** <@{r['inviter_id']}> · {r['c']}" for n, r in enumerate(rows, 1)) or "No counted invites yet."
-        await i.response.send_message(embed=discord.Embed(title="🏆  Top inviters", description=text, color=0xF59E0B),
-                                      allowed_mentions=discord.AllowedMentions.none())
+        people = [(r, find_user(self.bot, i.guild, r["inviter_id"])) for r in rows]
+        await reply(i, "board", {"title": "Top inviters", "sub": "Members who joined and stayed", "empty": "No counted invites yet.",
+                                 "rows": [{"name": name_of(u), "avatar": u, "value": f"{r['c']} invite{'s' if r['c'] != 1 else ''}", "note": "", "score": r["c"]}
+                                          for r, u in people]}, discord.Embed(title="🏆  Top inviters", description=text, color=0xF59E0B))
 
     @app_commands.command(name="whoinvited", description="Staff: who invited a member")
     @app_commands.guild_only()

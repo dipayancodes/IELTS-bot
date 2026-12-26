@@ -8,10 +8,21 @@ from discord import app_commands
 from discord.ext import commands, tasks
 
 from cogs.levels import level_for, rank_for
+from core.cardkit import clean_name, name_of, reply
 from core.perms import MODS, has_any
 from core.timeparse import WHEN_HELP, parse_when
 
 MENTIONS = discord.AllowedMentions(everyone=False, roles=False, users=False)
+
+
+def ago(when) -> str:
+    if when is None:
+        return "Unknown"
+    days = max(0, (discord.utils.utcnow() - when).days)
+    if days < 1:
+        return "Today"
+    n, unit = (days, "day") if days < 60 else (days // 30, "month") if days < 730 else (days // 365, "year")
+    return f"{n} {unit}{'s' if n != 1 else ''} ago"
 
 
 class Staff(commands.Cog):
@@ -61,7 +72,23 @@ class Staff(commands.Cog):
             e.add_field(name="Invited by", value=f"<@{inv['inviter_id']}>")
         roles = [r.mention for r in reversed(member.roles) if r != i.guild.default_role][:15]
         e.add_field(name="Roles", value=" ".join(roles) or "none", inline=False)
-        await i.response.send_message(embed=e, ephemeral=True, allowed_mentions=MENTIONS)
+        xp = x["xp"] if x else 0
+        line = f"{member.mention} · ID `{member.id}`"           # kept as text so staff can click and copy it
+        if cases:
+            line += " · Cases: " + ", ".join(f"{v} {k}" for k, v in counts.items())
+        if inv and inv["inviter_id"]:
+            line += f" · Invited by <@{inv['inviter_id']}>"
+        if prof:
+            line += " · " + " · ".join(str(prof[k]) for k in ("exam", "target", "weak") if prof[k])
+        shown = [r for r in reversed(member.roles) if r != i.guild.default_role and not r.name.startswith("━")]
+        await reply(i, "userinfo", {
+            "avatar": member, "name": name_of(member), "sub": f"@{member.name}",
+            "stats": [("Level", str(level_for(xp))), ("Total XP", f"{xp:,}"), ("Messages", f"{x['msgs'] if x else 0:,}")],
+            "stats2": [("Account created", ago(member.created_at)), ("Joined", ago(member.joined_at)),
+                       ("Mod cases", str(len(cases))), ("Staff notes", str(notes))],
+            "roles": [(clean_name(r.name, "Role"), r.color.to_rgb() if r.color.value else (150, 150, 156)) for r in shown[:24]],
+            "more_roles": max(0, len(shown) - 24),
+        }, e, ephemeral=True, content=line)
 
     @note.command(name="add", description="Add a private note")
     async def note_add(self, i: discord.Interaction, member: discord.Member, text: app_commands.Range[str, 2, 500]) -> None:

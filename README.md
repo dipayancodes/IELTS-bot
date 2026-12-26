@@ -144,3 +144,7 @@ All access rules live in one table, `RULES` in `core/gate.py`. **A command that 
 | Everyone | All members | Everything else |
 
 Everyday commands run in any channel, but the result is always posted in **bot-commands** with a ping to the member. Where the command was typed, only that member sees a "click here" link. Run directly in bot-commands, personal results stay private. Only administrators can ping @everyone with `/announce`.
+
+## Image cards
+
+`/rank`, `/profile`, `/userinfo`, `/leaderboard`, `/weekxp`, `/streak`, `/streaks`, `/helpers`, `/invites`, `/invitetop`, `/progress show`, `/band` and the live leaderboard channel answer with image cards in the server's colours. Drawing is in `core/cards.py` (colours at the top), sending in `core/cardkit.py`, and the logo, icons and fonts in `assets/`. The `assets` folder and the `Pillow` package must be on the host. If either is missing, the commands send their normal embeds instead.

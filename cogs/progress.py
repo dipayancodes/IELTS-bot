@@ -11,6 +11,7 @@ from discord.ext import commands, tasks
 
 from cogs.onboarding import TIMINGS
 from cogs.scores import overall
+from core.cardkit import name_of, reply
 from core.config import DAILY_HOUR, TZ
 from core.perms import role
 
@@ -89,7 +90,17 @@ class Progress(commands.Cog):
                          + (f" → **{r['overall']:g}**" if r["overall"] is not None else "") for r in rows[-5:][::-1])
         e.add_field(name="Latest entries", value=last, inline=False)
         e.set_footer(text="Bars show your last 12 scores on a 4 to 9 scale.")
-        await i.response.send_message(embed=e, ephemeral=not public)
+        line = [r["overall"] for r in rows if r["overall"] is not None][-12:]
+        skills = []
+        for key, name in SKILLS:
+            vals = [r[key] for r in rows if r[key] is not None][-12:]
+            skills.append((name, vals[-1] if vals else None, vals[-1] - vals[0] if vals else 0))
+        if not line:                                     # only single skills logged so far: chart the average of each entry
+            line = [round(sum(v) / len(v), 1) for r in rows if (v := [r[k] for k, _ in SKILLS if r[k] is not None])][-12:]
+        if not line:
+            return await i.response.send_message(embed=e, ephemeral=not public)
+        await reply(i, "progress", {"avatar": m, "name": name_of(m), "sub": f"{len(rows)} score{'s' if len(rows) != 1 else ''} logged",
+                                    "line": line, "skills": skills}, e, ephemeral=not public)
 
     @progress.command(name="undo", description="Remove your most recent entry")
     async def undo(self, i: discord.Interaction) -> None:

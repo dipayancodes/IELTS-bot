@@ -9,6 +9,7 @@ from discord import app_commands
 from discord.ext import commands, tasks
 
 from core import config
+from core.cardkit import find_user, name_of, reply
 from core.channels import post
 
 XP = 15
@@ -48,8 +49,10 @@ class Helpers(commands.Cog):
     async def helpers(self, i: discord.Interaction) -> None:
         rows = await self.top(i.guild_id, 0)
         txt = "\n".join(f"**{n}.** <@{r['receiver']}> · {r['c']} thanks" for n, r in enumerate(rows, 1)) or "No thanks yet this month. Use `/thanks` when someone helps you!"
-        await i.response.send_message(embed=discord.Embed(title="💛  Top helpers this month", description=txt, color=0xF59E0B),
-                                      allowed_mentions=discord.AllowedMentions.none())
+        people = [(r, find_user(self.bot, i.guild, r["receiver"])) for r in rows]
+        await reply(i, "board", {"title": "Top helpers this month", "sub": "Thanked with /thanks", "empty": "No thanks yet this month. Use /thanks when someone helps you!",
+                                 "rows": [{"name": name_of(u), "avatar": u, "value": f"{r['c']} thank-you{'s' if r['c'] != 1 else ''}", "note": "", "score": r["c"]}
+                                          for r, u in people]}, discord.Embed(title="💛  Top helpers this month", description=txt, color=0xF59E0B))
 
     async def top(self, guild_id: int, back_months: int):
         now = datetime.now(config.TZ)

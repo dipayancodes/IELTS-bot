@@ -10,6 +10,7 @@ from discord.ext import commands, tasks
 
 from cogs.levels import week_key
 from core import bank
+from core.cardkit import find_user, name_of, reply
 from core.channels import find, post
 from core.config import DAILY_HOUR, TZ
 from core.perms import MODS, TEACH, has_any, role
@@ -198,8 +199,10 @@ class Weekly(commands.Cog):
     async def weekxp(self, i: discord.Interaction) -> None:
         rows = await self.bot.db.all("SELECT user_id,xp FROM xp_week WHERE guild_id=? AND week=? ORDER BY xp DESC LIMIT 10", i.guild_id, week_key())
         text = "\n".join(f"**{n}.** <@{r['user_id']}> · {r['xp']:,} XP" for n, r in enumerate(rows, 1)) or "No XP earned yet this week."
-        await i.response.send_message(embed=discord.Embed(title="📈  This week's top learners", description=text, color=0x5865F2),
-                                      allowed_mentions=discord.AllowedMentions.none())
+        people = [(r, find_user(self.bot, i.guild, r["user_id"])) for r in rows]
+        await reply(i, "board", {"title": "This week's top learners", "sub": "XP earned since Monday", "empty": "No XP earned yet this week.",
+                                 "rows": [{"name": name_of(u), "avatar": u, "value": f"{r['xp']:,} XP", "note": "", "score": r["xp"]}
+                                          for r, u in people]}, discord.Embed(title="📈  This week's top learners", description=text, color=0x5865F2))
 
 
 def persistent_views() -> list[discord.ui.View]:
