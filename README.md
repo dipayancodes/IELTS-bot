@@ -143,4 +143,4 @@ All access rules live in one table, `RULES` in `core/gate.py`. **A command that 
 | Teacher | Teachers and Mod level | `/class schedule/cancel`, `/attendance`, `/queue`, `/resource add`, `/listening add/list` |
 | Everyone | All members | Everything else |
 
-Everyday commands belong in **bot-commands**. Used elsewhere, the result is posted in bot-commands with a ping. Commands with personal results or pop-up forms (`HERE_ONLY`) don't run elsewhere; the member is pointed to bot-commands. Only administrators can ping @everyone with `/announce`.
+Everyday commands run in any channel, but the result is always posted in **bot-commands** with a ping to the member. Where the command was typed, only that member sees a "click here" link. Run directly in bot-commands, personal results stay private. Only administrators can ping @everyone with `/announce`.

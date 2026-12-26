@@ -3,9 +3,8 @@
 ADMIN     administrators only
 MOD       Administrator, Community Manager, Head / Senior Moderator, Moderator (NOT Trial Moderator, not teachers)
 TEACHER   teaching tools: teachers, plus everyone in MOD
-EVERYONE  everyday commands. They belong in #bot-commands:
-            HERE_ONLY commands (private results or pop-up forms) don't run elsewhere; the member is pointed to #bot-commands
-            all others run anywhere, but the result is posted in #bot-commands with a ping
+EVERYONE  everyday commands. They run in any channel, but the result is always posted in #bot-commands with a ping to
+          the member. Where the command was typed, only that member sees a small "click here" message.
 
 A command that isn't listed below is ADMIN only, so a new command is never open to members by accident."""
 from __future__ import annotations
@@ -50,11 +49,6 @@ RULES: dict[str, set[str]] = {
         "buddy post", "buddy match", "buddy remove", "speakingmatch join", "speakingmatch leave", "speakingmatch queue",
         "swap join", "swap leave", "room lock", "room unlock", "room limit", "room rename", "room invite", "room kick", "room transfer",
     },
-}
-# Personal results (scores, essays, recordings, stored data) must not be posted publicly, and pop-up forms can't be moved.
-HERE_ONLY = {
-    "feedback", "speaking", "studyplan", "scoreclaim", "homework", "profile", "progress add", "progress show", "progress undo",
-    "testdate set", "testdate show", "testdate clear", "remind", "reminders", "mydata show", "mydata delete", "buddy post", "suggest",
 }
 _TIER = {name: tier for tier, names in RULES.items() for name in names}
 _DENIED = {
@@ -103,6 +97,11 @@ class _Courier:
     def __init__(self, interaction: discord.Interaction, home: discord.TextChannel, name: str) -> None:
         self.i, self.home, self.name, self.first = interaction, home, name, None
 
+    def attach(self) -> None:
+        """From now on, replies to this interaction go through the courier (discord.py's slots behind i.response / i.followup)."""
+        self.i._cs_response = _Response(self.i, self)
+        self.i._cs_followup = _Followup(self)
+
     async def deliver(self, content=None, **kw):
         kw = {k: v for k, v in kw.items() if v is not discord.utils.MISSING and v is not None}
         private = kw.pop("ephemeral", False)
@@ -121,7 +120,7 @@ class _Courier:
                     msg = await self.home.send(content, allowed_mentions=discord.AllowedMentions(everyone=False, roles=False, users=users), **kw)
                 else:
                     msg = self.first = await self.home.send(f"{head}\n{content}" if content else head, allowed_mentions=pings, **kw)
-                await self.i.edit_original_response(content=f"📬 Your result is in {self.home.mention}: {self.first.jump_url}")
+                await self.i.edit_original_response(content=f"✅ Your result is posted in {self.home.mention}. Click here to see it: {self.first.jump_url}")
             else:
                 msg = await self.home.send(content, allowed_mentions=discord.AllowedMentions(everyone=False, roles=False, users=users), **kw)
             return msg
@@ -141,6 +140,17 @@ class _Response(discord.InteractionResponse):
     async def send_message(self, content=None, **kw):
         await super().defer(ephemeral=True, thinking=True)
         return await self.courier.deliver(content, **kw)
+
+    async def send_modal(self, modal: discord.ui.Modal):
+        """The form opens where the command was typed; what it answers after "Submit" goes to #bot-commands."""
+        original, home, name = modal.on_submit, self.courier.home, self.courier.name
+
+        async def on_submit(i: discord.Interaction) -> None:
+            _Courier(i, home, name).attach()
+            await original(i)
+
+        modal.on_submit = on_submit
+        return await super().send_modal(modal)
 
 
 class _Followup:
@@ -186,10 +196,6 @@ class GateTree(app_commands.CommandTree):
             return True          # no #bot-commands on this server
         if home.id in (i.channel_id, getattr(i.channel, "parent_id", None)):
             return True
-        if name in HERE_ONLY:
-            await tell(i, f"👉 Please use `/{name}` in {home.mention}. Only you will see the result there.")
-            return False
         courier = _Courier(i, home, name)
-        i._cs_response = _Response(i, courier)      # discord.py's cached slots behind i.response / i.followup
-        i._cs_followup = _Followup(courier)
+        courier.attach()
         return True
