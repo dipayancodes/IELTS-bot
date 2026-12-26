@@ -11,7 +11,8 @@ from discord.ext import commands, tasks
 
 from core.channels import find, post
 from core.config import TZ
-from core.perms import TEACH, has_any, role
+from core.gate import may_run
+from core.perms import role
 
 log = logging.getLogger("ielts-bot")
 
@@ -23,7 +24,6 @@ KINDS = {
     "club": ("Speaking club", "event-calendar", "Events", 0xEC4899),
     "event": ("Event", "event-calendar", "Events", 0xF59E0B),
 }
-CAN_SCHEDULE = TEACH | {"Events Manager", "Events Host"}
 
 
 def parse_when(date_s: str, time_s: str) -> datetime | None:
@@ -34,7 +34,7 @@ def parse_when(date_s: str, time_s: str) -> datetime | None:
 
 
 def allowed(member) -> bool:
-    return has_any(member, CAN_SCHEDULE) or (isinstance(member, discord.Member) and member.guild_permissions.manage_events)
+    return may_run(member, "class schedule")
 
 
 class Classes(commands.Cog):

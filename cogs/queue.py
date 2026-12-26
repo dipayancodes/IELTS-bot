@@ -9,7 +9,8 @@ from discord import app_commands
 from discord.ext import commands, tasks
 
 from core.channels import find, post
-from core.perms import TEACH, has_any, role
+from core.gate import may_run
+from core.perms import role
 
 log = logging.getLogger("ielts-bot")
 LATE_HOURS = 48
@@ -33,7 +34,7 @@ class Queue(commands.Cog):
     @app_commands.command(name="queue", description="What's waiting for teachers: homework and score claims")
     @app_commands.guild_only()
     async def queue(self, i: discord.Interaction) -> None:
-        if not has_any(i.user, TEACH):
+        if not may_run(i.user, "queue"):
             return await i.response.send_message("🔒 Teachers only.", ephemeral=True)
         hw = await self.pending(i.guild_id)
         claims = (await self.bot.db.one("SELECT COUNT(*) c FROM scoreclaims WHERE guild_id=? AND status='pending'", i.guild_id))["c"]

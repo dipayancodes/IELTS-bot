@@ -131,3 +131,16 @@ New settings in `.env`: `AI_SPEAKING_PER_DAY`, `AI_STT_MODEL`, `SPEAKING_MAX_SEC
 - **Threads:** every daily post gets a thread (Writing answers, Speaking answers, Your sentences, Listening answers, Reading answers, Quiz discussion). Members can reply in those threads even though the channels are read-only.
 - **Listening audio:** the audio file is attached to the embed. Teachers add their own recordings with `/listening add` (mp3, m4a, wav, ogg; you type the questions and answers), one is used per day, oldest first. When the library is empty the bot has the AI write an IELTS-style script and the voice model reads it (`/listening generate` makes one to preview). If both fail, a text task is posted. Answers and a spoiler-hidden transcript appear the next day in daily-answers.
 - Needs in `.env` (optional): `AI_TTS_ON=1`, `AI_TTS_MODEL`, `TTS_VOICES`. The voice model's terms must be accepted once in the Groq console.
+
+## Who can use which command (`core/gate.py`)
+
+All access rules live in one table, `RULES` in `core/gate.py`. **A command that isn't in the table is administrators only.**
+
+| Level | Who | Commands |
+|---|---|---|
+| Admin | Administrators | Setup and panel commands, `/automate`, `/fetch`, `/givexp`, `/clearwarnings`, `/backupnow`, `/security`, `/aitoggle`, `/aistatus`, `/serverstats counter` |
+| Mod | Administrator, Community Manager, Head / Senior Moderator, Moderator (not Trial Moderator) | `/listening generate` and `remove`, moderation, `/userinfo`, `/note`, `/modstats`, `/status`, `/announce`, `/schedulepost`, `/giveaway start/end/reroll`, `/poll`, `/sotw`, `/suggestion`, `/quizpost`, `/resource remove` |
+| Teacher | Teachers and Mod level | `/class schedule/cancel`, `/attendance`, `/queue`, `/resource add`, `/listening add/list` |
+| Everyone | All members | Everything else |
+
+Everyday commands belong in **bot-commands**. Used elsewhere, the result is posted in bot-commands with a ping. Commands with personal results or pop-up forms (`HERE_ONLY`) don't run elsewhere; the member is pointed to bot-commands. Only administrators can ping @everyone with `/announce`.

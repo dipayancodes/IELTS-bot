@@ -135,10 +135,10 @@ async def _speak(self, text: str, voice: str) -> bytes:
                     if r.status >= 400:
                         detail = (await r.text())[:300]
                         log.error("Groq TTS error %s: %s", r.status, detail)
-                        if "terms" in detail.lower():
+                        if r.status != 429 and "terms" in detail.lower():
                             raise AIError("The voice model needs its terms accepted once in the Groq console (Playground, model canopylabs/orpheus-v1-english).")
                         if r.status == 429:
-                            raise AIError("The voice service is busy right now.")
+                            raise AIError("Groq's free limit for voice audio has been reached. Try again later.")
                         raise AIError("The voice service had a problem.")
                     return await r.read()
             except (aiohttp.ClientError, asyncio.TimeoutError):

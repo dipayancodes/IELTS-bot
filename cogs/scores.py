@@ -60,7 +60,7 @@ class Scores(commands.Cog):
         e = discord.Embed(
             title="🏅  Share your IELTS result",
             description=("Passed your test? Celebrate with the community and earn an **Achiever** role!\n\n"
-                         "**How**\n1. Type `/scoreclaim` and fill in your four scores and overall band\n"
+                         "**How**\n1. Type `/scoreclaim` in the **bot-commands** channel and fill in your four scores and overall band\n"
                          "2. Attach a photo or screenshot of your Test Report Form\n"
                          "3. A staff member checks it and approves it\n\n"
                          "🔒 **Privacy:** cover your candidate number, ID number, date of birth and photo before "

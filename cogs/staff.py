@@ -101,12 +101,14 @@ class Staff(commands.Cog):
 
     @app_commands.command(name="announce", description="Post an announcement embed in a channel (staff)")
     @app_commands.guild_only()
-    @app_commands.describe(channel="Where to post", title="Headline", message="The text. Use \\n for a new line", ping_role="Role to ping (e.g. Class Alerts)", ping_everyone="Ping @everyone (use rarely)")
+    @app_commands.describe(channel="Where to post", title="Headline", message="The text. Use \\n for a new line", ping_role="Role to ping (e.g. Class Alerts)", ping_everyone="Ping @everyone (administrators only)")
     async def announce(self, i: discord.Interaction, channel: discord.TextChannel, title: app_commands.Range[str, 1, 100],
                        message: app_commands.Range[str, 1, 1800], ping_role: discord.Role | None = None,
                        ping_everyone: bool = False) -> None:
         if not self.staff(i):
             return await self.deny(i)
+        if (ping_everyone or (ping_role and ping_role.is_default())) and not i.user.guild_permissions.administrator:
+            return await i.response.send_message("🔒 Only administrators can ping @everyone.", ephemeral=True)
         e = discord.Embed(title=f"📢  {title}", description=message.replace("\\n", "\n"), color=0x5865F2, timestamp=discord.utils.utcnow())
         e.set_footer(text=f"From {i.user.display_name}")
         try:

@@ -9,7 +9,7 @@ from discord import app_commands
 from discord.ext import commands, tasks
 
 from cogs.classes import KINDS
-from core.perms import TEACH, has_any
+from core.gate import may_run
 
 log = logging.getLogger("ielts-bot")
 ATTEND_XP = 50
@@ -180,7 +180,7 @@ class Attendance(commands.Cog):
     @app_commands.command(name="attendance", description="Who attended a session (teachers)")
     @app_commands.guild_only()
     async def attendance(self, i: discord.Interaction, class_id: int) -> None:
-        if not (has_any(i.user, TEACH) or i.user.guild_permissions.manage_events):
+        if not may_run(i.user, "attendance"):
             return await i.response.send_message("🔒 Teachers only.", ephemeral=True)
         c = await self.bot.db.one("SELECT * FROM classes WHERE id=? AND guild_id=?", class_id, i.guild_id)
         if not c:

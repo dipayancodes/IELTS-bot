@@ -12,6 +12,7 @@ load_dotenv()
 
 from core.config import MESSAGE_CONTENT  # noqa: E402  (after load_dotenv)
 from core.db import DB  # noqa: E402
+from core.gate import GateTree, apply_visibility, tell  # noqa: E402
 from core.rolepicks import role_views  # noqa: E402
 from core.ui import VerifyView  # noqa: E402
 
@@ -31,6 +32,7 @@ class Bot(commands.Bot):
         super().__init__(
             command_prefix=commands.when_mentioned,  # slash commands only
             intents=intents,
+            tree_cls=GateTree,             # who may use which command, and where (core/gate.py)
             activity=discord.Activity(type=discord.ActivityType.listening, name="/rank · /homework"),
         )
         self.db = DB()
@@ -51,6 +53,8 @@ class Bot(commands.Bot):
             hook = getattr(sys.modules.get(f"cogs.{file.stem}"), "persistent_views", None)
             for view in (hook() if hook else []):
                 self.add_view(view)
+        for name in apply_visibility(self.tree):
+            log.warning("/%s is not listed in core/gate.py, so only administrators can use it", name)
         guild_id = os.getenv("GUILD_ID")
         if guild_id:
             # Instant: register commands only in your server (and clear the slower global copies)
@@ -88,10 +92,10 @@ async def on_app_command_error(interaction: discord.Interaction, error: Exceptio
         cmd = interaction.command.qualified_name if interaction.command else "unknown"
         interaction.client.dispatch("bot_error", interaction.guild, f"/{cmd}", getattr(error, "original", error))
         msg = "⚠️ Something went wrong running that command."
-    if interaction.response.is_done():
-        await interaction.followup.send(msg, ephemeral=True)
-    else:
-        await interaction.response.send_message(msg, ephemeral=True)
+    try:
+        await tell(interaction, msg)
+    except discord.HTTPException:
+        pass
 
 
 def run(members: bool, content: bool) -> None:

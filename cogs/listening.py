@@ -19,6 +19,7 @@ from discord.ext import commands
 from core import config
 from core.ai import AIError, enabled, parse_json
 from core.channels import post
+from core.gate import may_run
 from core.perms import MODS, TEACH, has_any
 from core.tts import MAX_CHARS, render
 
@@ -139,6 +140,7 @@ class Listening(commands.Cog):
 
     def __init__(self, bot: commands.Bot) -> None:
         self.bot = bot
+        self.why = ""          # reason the last AI recording failed, shown to staff
 
     # ---------------- storage ----------------
     async def save_item(self, guild_id: int, title: str, section: int, questions: str, answers: str, transcript: str,
@@ -166,6 +168,7 @@ class Listening(commands.Cog):
     # ---------------- AI generation ----------------
     async def generate(self, guild_id: int, added_by: int = 0) -> int | None:
         """Write a script, voice it and store it unused. Returns the item id, or None if any step failed."""
+        self.why = "The AI couldn't write a usable script this time. Try once more."
         if not (enabled() and config.AI_TTS_ON):
             return None
         ai = self.bot.get_cog("AI")
@@ -193,6 +196,7 @@ class Listening(commands.Cog):
             wav, secs = await render(ai.groq, lines)
         except AIError as e:
             log.warning("Listening audio generation failed: %s", e)
+            self.why = str(e)
             return None
         except Exception:
             log.exception("Listening generation crashed")
@@ -266,17 +270,16 @@ class Listening(commands.Cog):
                                                  "Compress it to mp3 first.", ephemeral=True)
         await i.response.send_modal(AddModal(self, audio, title, section.value))
 
-    @listening.command(name="generate", description="Make an AI-voiced practice recording for the library (staff)")
+    @listening.command(name="generate", description="Make an AI-voiced practice recording for the library (moderators and admins)")
     async def gen(self, i: discord.Interaction) -> None:
-        if not has_any(i.user, TEACH | MODS):
-            return await i.response.send_message("🔒 Teachers and staff only.", ephemeral=True)
+        if not may_run(i.user, "listening generate"):
+            return await i.response.send_message("🔒 Only the moderation and administration teams can use this command.", ephemeral=True)
         if not (enabled() and config.AI_TTS_ON):
             return await i.response.send_message("AI voice is switched off or not configured.", ephemeral=True)
         await i.response.defer(ephemeral=True, thinking=True)
         iid = await self.generate(i.guild_id, i.user.id)
         if not iid:
-            return await i.followup.send("⚠️ I couldn't make one. Check the console for the reason. A common one is that the voice model's terms "
-                                         "haven't been accepted yet in the Groq console.", ephemeral=True)
+            return await i.followup.send(f"⚠️ I couldn't make a recording: {self.why}", ephemeral=True)
         row = await self.bot.db.one("SELECT * FROM listening_items WHERE id=?", iid)
         data = (AUDIO_DIR / row["filename"]).read_bytes()
         await i.followup.send(embed=self.embed(row, "preview"), file=discord.File(io.BytesIO(data), filename="preview.wav"), ephemeral=True)
