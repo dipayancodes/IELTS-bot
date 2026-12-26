@@ -25,6 +25,7 @@ class Automate(commands.Cog):
         g, b = i.guild, self.bot
         steps: list[tuple[str, object]] = [
             ("Daily practice posts", lambda: b.get_cog("Daily").enable(g)),
+            ("Role pings and daily threads", lambda: b.get_cog("Daily").prepare(g)),
             ("Live leaderboard", lambda: b.get_cog("Levels").setup_board(g)),
             ("Live class timetable", lambda: b.get_cog("Classes").setup_timetable(g)),
             ("Ticket panel (help-desk)", lambda: b.get_cog("Tickets").post_panel(g)),

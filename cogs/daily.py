@@ -1,6 +1,7 @@
 """Daily practice posts (writing, speaking, vocabulary, listening, reading) + practice streaks."""
 from __future__ import annotations
 
+import io
 import logging
 from datetime import date, datetime, timedelta
 
@@ -12,6 +13,7 @@ from core import bank as B
 from core.channels import find, post
 from core.config import DAILY_HOUR, TZ
 from core.perms import role
+from core.pings import make_mentionable, ping
 
 log = logging.getLogger("ielts-bot")
 
@@ -47,6 +49,21 @@ class Daily(commands.Cog):
 
     async def cog_unload(self) -> None:
         self.check.cancel()
+
+    async def prepare(self, guild: discord.Guild) -> str:
+        """Let the bot ping the notification roles and let members reply inside the daily threads."""
+        from core.access import THREAD_REPLY
+        n = await make_mentionable(guild)
+        fixed = 0
+        for key in THREAD_REPLY:
+            ch = find(guild, key)
+            if isinstance(ch, discord.TextChannel):
+                try:
+                    await ch.set_permissions(guild.default_role, send_messages_in_threads=True, reason="Members can answer in daily threads")
+                    fixed += 1
+                except discord.HTTPException:
+                    pass
+        return f"{n} ping role(s) made mentionable · thread replies allowed in {fixed} channel(s)"
 
     # ------------------------------------------------------------- content
     def build(self, today: date) -> dict[str, discord.Embed]:
@@ -86,24 +103,47 @@ class Daily(commands.Cog):
         ev = self.build(today)
         sent: list[str] = []
 
-        async def go(keys: tuple[str, ...], embed: discord.Embed, thread: str | None = None, view=None) -> None:
-            for n, key in enumerate(keys):
-                msg = await post(guild, key, embed=embed, **({"view": view} if view else {}))
+        async def go(keys: tuple[str, ...], embed: discord.Embed, thread: str | None = None, view=None,
+                      roles: tuple[str, ...] = (), audio: tuple[bytes, str] | None = None) -> None:
+            first = True
+            for key in keys:
+                content, mentions = ping(guild, *roles) if (roles and first) else (None, discord.AllowedMentions.none())
+                extra: dict = {}
+                if view:
+                    extra["view"] = view
+                if audio:
+                    extra["file"] = discord.File(io.BytesIO(audio[0]), filename=audio[1])
+                msg = await post(guild, key, embed=embed, content=content, allowed_mentions=mentions, **extra)
                 if msg is None:
                     continue
+                first = False          # only the first channel pings, so nobody is notified twice for the same task
                 sent.append(key)
-                if thread and n == 0:
+                if thread:
                     try:
                         await msg.create_thread(name=f"{thread} · {today:%d %b}", auto_archive_duration=1440)
                     except discord.HTTPException:
                         pass
 
-        await go(("daily-writing-task", "daily-writing-prompt"), ev["writing"], "Writing answers")
-        await go(("daily-speaking-task", "cue-card-of-the-day"), ev["speaking"], "Speaking answers")
+        iso = today.isoformat()
+        await go(("daily-writing-task", "daily-writing-prompt"), ev["writing"], "Writing answers", roles=("Focus: Writing", "Daily Practice"))
+        await go(("daily-speaking-task", "cue-card-of-the-day"), ev["speaking"], "Speaking answers", roles=("Focus: Speaking", "Daily Practice"))
         from cogs.vocab import SaveView
-        await go(("word-of-the-day", "daily-vocabulary"), ev["vocab"], view=SaveView())
-        await go(("daily-listening-task", "daily-listening"), ev["listening"])
-        await go(("daily-reading-task", "daily-passage"), ev["reading"])
+        await go(("word-of-the-day", "daily-vocabulary"), ev["vocab"], "Your sentences", view=SaveView(), roles=("Daily Practice",))
+        lis = self.bot.get_cog("Listening")
+        item = None
+        if lis:
+            try:
+                await lis.post_answers(guild, iso)
+                item = await lis.daily_item(guild, iso)
+            except Exception:
+                log.exception("Listening audio failed, falling back to the text task")
+        if item:
+            await go(("daily-listening-task", "daily-listening"), item[0], "Listening answers",
+                     roles=("Focus: Listening", "Daily Practice"), audio=(item[1], item[2]))
+        else:
+            await go(("daily-listening-task", "daily-listening"), ev["listening"], "Listening answers",
+                     roles=("Focus: Listening", "Daily Practice"))
+        await go(("daily-reading-task", "daily-passage"), ev["reading"], "Reading answers", roles=("Focus: Reading", "Daily Practice"))
 
         def m(k: str) -> str:
             c = find(guild, k)

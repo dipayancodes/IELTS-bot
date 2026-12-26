@@ -12,6 +12,7 @@ from core import config
 log = logging.getLogger("ielts-bot")
 URL = "https://api.groq.com/openai/v1/chat/completions"
 STT_URL = "https://api.groq.com/openai/v1/audio/transcriptions"
+TTS_URL = "https://api.groq.com/openai/v1/audio/speech"
 
 
 class AIError(Exception):
@@ -105,7 +106,45 @@ async def _transcribe(self, data: bytes, filename: str) -> dict:
     raise AIError("The AI is unavailable right now.")
 
 
+async def _speak(self, text: str, voice: str) -> bytes:
+    """Text to speech (Orpheus on Groq). Max 200 characters per call. Returns WAV bytes."""
+    if not enabled():
+        raise AIError("AI is not configured yet.")
+    if self._s is None or self._s.closed:
+        self._s = aiohttp.ClientSession(timeout=aiohttp.ClientTimeout(total=90))
+    if not hasattr(self, "_tts_lock"):
+        self._tts_lock = asyncio.Semaphore(1)       # one voice request at a time keeps us under the rate limit
+    headers = {"Authorization": f"Bearer {config.GROQ_API_KEY}", "Content-Type": "application/json"}
+    body = {"model": config.AI_TTS_MODEL, "input": text[:200], "voice": voice, "response_format": "wav"}
+    async with self._tts_lock:
+        for attempt in (1, 2, 3, 4):
+            try:
+                async with self._s.post(TTS_URL, json=body, headers=headers) as r:
+                    if r.status == 429 and attempt < 4:
+                        wait = min(float(r.headers.get("retry-after", 8) or 8), 30)
+                        await asyncio.sleep(wait + 1)
+                        continue
+                    if r.status in (500, 502, 503) and attempt < 3:
+                        await asyncio.sleep(3)
+                        continue
+                    if r.status >= 400:
+                        detail = (await r.text())[:300]
+                        log.error("Groq TTS error %s: %s", r.status, detail)
+                        if "terms" in detail.lower():
+                            raise AIError("The voice model needs its terms accepted once in the Groq console (Playground, model canopylabs/orpheus-v1-english).")
+                        if r.status == 429:
+                            raise AIError("The voice service is busy right now.")
+                        raise AIError("The voice service had a problem.")
+                    return await r.read()
+            except (aiohttp.ClientError, asyncio.TimeoutError):
+                if attempt >= 3:
+                    raise AIError("Couldn't reach the voice service.")
+                await asyncio.sleep(2)
+    raise AIError("The voice service is unavailable right now.")
+
+
 Groq.transcribe = _transcribe
+Groq.speak = _speak
 
 
 def parse_json(text: str) -> dict | None:

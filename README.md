@@ -123,3 +123,11 @@ Sign-ups get a DM 15 minutes before the start. Members who stay about 40% of a s
 | Ticket auto-close | A ticket with no messages for 2 days gets a warning and closes after 3 days, with the normal transcript |
 
 New settings in `.env`: `AI_SPEAKING_PER_DAY`, `AI_STT_MODEL`, `SPEAKING_MAX_SECS`, `AI_PLAN_PER_DAY`.
+
+## Daily posts: pings, audio and threads
+
+- **Pings:** every daily post pings its own role (Writing → `Focus: Writing`, Speaking → `Focus: Speaking`, Listening → `Focus: Listening`, Reading → `Focus: Reading`; vocabulary, quiz and the hub → `Daily Practice`). Classes ping `Class Alerts`, giveaways `Giveaways`, the weekly challenge `Events`, partner posts `Study Buddy Requests`. If a skill role doesn't exist, `Daily Practice` is used. `/automate` makes these roles mentionable; `/announce` has a `ping_role` option.
+- **Every post is an embed.** The only plain text is the role mention above it.
+- **Threads:** every daily post gets a thread (Writing answers, Speaking answers, Your sentences, Listening answers, Reading answers, Quiz discussion). Members can reply in those threads even though the channels are read-only.
+- **Listening audio:** the audio file is attached to the embed. Teachers add their own recordings with `/listening add` (mp3, m4a, wav, ogg; you type the questions and answers), one is used per day, oldest first. When the library is empty the bot has the AI write an IELTS-style script and the voice model reads it (`/listening generate` makes one to preview). If both fail, a text task is posted. Answers and a spoiler-hidden transcript appear the next day in daily-answers.
+- Needs in `.env` (optional): `AI_TTS_ON=1`, `AI_TTS_MODEL`, `TTS_VOICES`. The voice model's terms must be accepted once in the Groq console.

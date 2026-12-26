@@ -101,16 +101,17 @@ class Staff(commands.Cog):
 
     @app_commands.command(name="announce", description="Post an announcement embed in a channel (staff)")
     @app_commands.guild_only()
-    @app_commands.describe(channel="Where to post", title="Headline", message="The text. Use \\n for a new line", ping_everyone="Ping @everyone (use rarely)")
+    @app_commands.describe(channel="Where to post", title="Headline", message="The text. Use \\n for a new line", ping_role="Role to ping (e.g. Class Alerts)", ping_everyone="Ping @everyone (use rarely)")
     async def announce(self, i: discord.Interaction, channel: discord.TextChannel, title: app_commands.Range[str, 1, 100],
-                       message: app_commands.Range[str, 1, 1800], ping_everyone: bool = False) -> None:
+                       message: app_commands.Range[str, 1, 1800], ping_role: discord.Role | None = None,
+                       ping_everyone: bool = False) -> None:
         if not self.staff(i):
             return await self.deny(i)
         e = discord.Embed(title=f"📢  {title}", description=message.replace("\\n", "\n"), color=0x5865F2, timestamp=discord.utils.utcnow())
         e.set_footer(text=f"From {i.user.display_name}")
         try:
-            await channel.send(content="@everyone" if ping_everyone else None, embed=e,
-                               allowed_mentions=discord.AllowedMentions(everyone=ping_everyone))
+            await channel.send(content="@everyone" if ping_everyone else (ping_role.mention if ping_role else None), embed=e,
+                               allowed_mentions=discord.AllowedMentions(everyone=ping_everyone, roles=[ping_role] if ping_role else False))
         except discord.HTTPException as ex:
             return await i.response.send_message(f"⚠️ I couldn't post there: {ex}", ephemeral=True)
         await i.response.send_message(f"✅ Posted in {channel.mention}.", ephemeral=True)

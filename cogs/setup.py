@@ -10,6 +10,8 @@ from core import layout as L
 from core import roles as R
 from core.ui import BLURPLE, Confirm, Progress, VerifyView, verification_embed
 
+from core.pings import PING_ROLES
+
 log = logging.getLogger("ielts-bot.setup")
 REASON = "IELTS server setup"
 CHANNEL_LIMIT = 500
@@ -88,7 +90,7 @@ class Setup(commands.Cog):
             existing = {r.name: r for r in guild.roles}
             for i, spec in enumerate(specs, 1):
                 kw = dict(permissions=spec.permissions, colour=discord.Colour(spec.color),
-                          hoist=spec.hoist, mentionable=False, reason=REASON)
+                          hoist=spec.hoist, mentionable=spec.name in PING_ROLES, reason=REASON)
                 try:
                     if role := existing.get(spec.name):
                         await role.edit(**kw)

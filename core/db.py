@@ -65,6 +65,9 @@ CREATE TABLE IF NOT EXISTS thanks(guild_id INTEGER, giver INTEGER, receiver INTE
 CREATE TABLE IF NOT EXISTS reminders(id INTEGER PRIMARY KEY AUTOINCREMENT, guild_id INTEGER, user_id INTEGER, channel_id INTEGER, text TEXT, due INTEGER, done INTEGER DEFAULT 0);
 CREATE TABLE IF NOT EXISTS member_log(guild_id INTEGER, user_id INTEGER, kind TEXT, ts INTEGER);
 CREATE TABLE IF NOT EXISTS ticket_rating(ticket_id INTEGER PRIMARY KEY, guild_id INTEGER, user_id INTEGER, rating INTEGER, created INTEGER);
+CREATE TABLE IF NOT EXISTS listening_items(id INTEGER PRIMARY KEY AUTOINCREMENT, guild_id INTEGER, title TEXT, section INTEGER,
+  filename TEXT, questions TEXT, answers TEXT, transcript TEXT, source TEXT, added_by INTEGER, created INTEGER,
+  used_day TEXT, ans_done INTEGER DEFAULT 0);
 """
 
 

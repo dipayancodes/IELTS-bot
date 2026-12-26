@@ -109,6 +109,11 @@ POLICIES: dict[str, Pol] = {
     "archive": Pol(view=STAFF, readonly=True, writers=()),
 }
 
+# Read-only channels where the bot opens a thread under each post: members may reply inside those threads.
+THREAD_REPLY = {"daily-writing-task", "daily-writing-prompt", "daily-speaking-task", "cue-card-of-the-day", "word-of-the-day",
+                "daily-vocabulary", "daily-listening-task", "daily-listening", "daily-reading-task", "daily-passage",
+                "vocabulary-quizzes", "grammar-quizzes", "daily-answers", "weekly-challenge", "english-games"}
+
 _RO_DENY = dict(send_messages=False, send_messages_in_threads=False,
                 create_public_threads=False, create_private_threads=False)
 _MUTED = dict(_RO_DENY, add_reactions=False, speak=False, request_to_speak=False, send_voice_messages=False)
@@ -166,6 +171,8 @@ def overwrites_for(pol: Pol, everyone: Any, roles: dict[str, Any],
     # Read-only text / forum channels: only writers (and bots that can see the channel) post.
     if readonly and kind in ("text", "forum"):
         _set(o(everyone), **_RO_DENY)
+        if chan and chan.key in THREAD_REPLY:
+            _set(o(everyone), send_messages_in_threads=True)
         bots_in_view = tuple(n for n in (view or ()) if n in BOTS_ALL)
         for name in dict.fromkeys(pol.writers + bots_in_view):
             _set(o(roles[name]), **_WRITE)

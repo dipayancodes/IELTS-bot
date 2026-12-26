@@ -10,7 +10,8 @@ from discord.ext import commands, tasks
 
 from core import config
 from core.channels import find, post
-from core.perms import MODS, has_any, role
+from core.perms import MODS, has_any
+from core.pings import ping
 from core.quizbank import QUIZ
 
 log = logging.getLogger("ielts-bot")
@@ -55,7 +56,13 @@ class Quiz(commands.Cog):
         sent = None
         for key in CHANNELS:
             if find(guild, key):
-                sent = await post(guild, key, embed=self.embed(n, day), view=QuizView())
+                content, mentions = ping(guild, "Daily Practice")
+                sent = await post(guild, key, embed=self.embed(n, day), view=QuizView(), content=content, allowed_mentions=mentions)
+                if sent:
+                    try:
+                        await sent.create_thread(name=f"Quiz discussion · {day}", auto_archive_duration=1440)
+                    except discord.HTTPException:
+                        pass
                 break
         if sent:
             await self.bot.db.run("INSERT OR REPLACE INTO quiz_q VALUES(?,?,?,?)", sent.id, guild.id, n % len(QUIZ), day)

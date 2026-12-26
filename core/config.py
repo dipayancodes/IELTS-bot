@@ -26,3 +26,6 @@ AI_PLAN_PER_DAY = int(os.getenv("AI_PLAN_PER_DAY", "2"))                # /study
 AI_SPEAKING_PER_DAY = int(os.getenv("AI_SPEAKING_PER_DAY", "2"))      # /speaking per member
 AI_STT_MODEL = os.getenv("AI_STT_MODEL", "whisper-large-v3-turbo")
 SPEAKING_MAX_SECS = int(os.getenv("SPEAKING_MAX_SECS", "180"))
+AI_TTS_MODEL = os.getenv("AI_TTS_MODEL", "canopylabs/orpheus-v1-english")   # voices the AI listening practice
+AI_TTS_ON = os.getenv("AI_TTS_ON", "1") == "1"
+TTS_VOICES = [v.strip() for v in os.getenv("TTS_VOICES", "hannah,austin,diana,troy").split(",") if v.strip()]
