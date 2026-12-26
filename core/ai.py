@@ -33,7 +33,7 @@ class Groq:
             await self._s.close()
 
     async def chat(self, system: str, user: str, *, effort: str = "low", max_tokens: int = 900,
-                   temperature: float = 0.4) -> str:
+                   temperature: float = 0.4, json_mode: bool = False) -> str:
         if not enabled():
             raise AIError("AI is not configured yet.")
         if self._s is None or self._s.closed:
@@ -41,11 +41,16 @@ class Groq:
         body = {"model": config.AI_MODEL, "temperature": temperature, "max_completion_tokens": max_tokens,
                 "reasoning_effort": effort,
                 "messages": [{"role": "system", "content": system}, {"role": "user", "content": user}]}
+        if json_mode:
+            body["response_format"] = {"type": "json_object"}
         headers = {"Authorization": f"Bearer {config.GROQ_API_KEY}", "Content-Type": "application/json"}
         async with self._lock:
             for attempt in (1, 2):
                 try:
                     async with self._s.post(URL, json=body, headers=headers) as r:
+                        if r.status == 400 and json_mode and "response_format" in body:
+                            body.pop("response_format")          # this model/account doesn't support JSON mode: try without it
+                            continue
                         if r.status in (429, 500, 502, 503) and attempt == 1:
                             await asyncio.sleep(2.5)
                             continue
